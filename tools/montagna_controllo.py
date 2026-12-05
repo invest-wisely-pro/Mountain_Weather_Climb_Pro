@@ -49,7 +49,7 @@ def get(url, tent=5):
             if e.code == 429:
                 attesa = int(e.headers.get('Retry-After') or 0) or 65 * (k + 1)
                 print(f'Open-Meteo chiede di rallentare: aspetto {attesa} s')
-                time.sleep(min(attesa, 300))
+                time.sleep(min(attesa, 120))
                 continue
         except Exception as e:
             err = e
@@ -104,14 +104,22 @@ def recente(p, giorni=90):
         return False
 
 
+MINUTI_PUNTI = float(os.environ.get('MINUTI_PUNTI', '12'))
+
+
 def controlla_punti(dati, righe):
-    spostati, dubbi, saltati = 0, 0, []
+    spostati, dubbi, saltati, rinviati = 0, 0, [], 0
     forza = os.environ.get('FORZA') == '1'
+    fine = time.time() + MINUTI_PUNTI * 60
     for g in dati['gruppi']:
         for p in g['punti']:
             if p.get('el') is None:
                 continue
             if not forza and recente(p):
+                continue
+            if time.time() > fine:
+                # tempo finito: quello che è già controllato resta salvato, il resto al prossimo giro
+                rinviati += 1
                 continue
             try:
                 d_sp, d_du = controlla_punto(p, righe)
@@ -119,6 +127,8 @@ def controlla_punti(dati, righe):
             except Exception as e:
                 saltati.append(p['n'])
                 print(f"{p['n']}: non controllato ({e})")
+    if rinviati:
+        righe.append(f'- {rinviati} punti rinviati al prossimo giro per non superare il tempo massimo (quelli già controllati sono salvati e non vengono rifatti per 90 giorni).')
     if saltati:
         righe.append('- Non controllati questa volta (ci riprova al prossimo giro): ' + ', '.join(saltati))
     return spostati, dubbi
