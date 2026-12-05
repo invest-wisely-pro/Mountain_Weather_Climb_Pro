@@ -1,5 +1,5 @@
 /* Taccuino di Montagna — service worker: l'app si apre anche senza rete e mostra le ultime previsioni scaricate. */
-const VERSION = 'montagna-1.8';
+const VERSION = 'montagna-1.9';
 const FILES = ['./', 'index.html', 'punti.json', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png'];
 const METEO = 'montagna-meteo', CARTE = 'montagna-carte', MAX_CARTE = 2500;
 

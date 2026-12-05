@@ -181,7 +181,7 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .mapnote{font-size:13.5px;color:var(--mute);margin:8px 2px 0}
 .pin{display:flex;align-items:center;gap:2px;padding:2px 7px 2px 3px;border-radius:999px;background:#fff;color:#17222d;border:3px solid var(--sc,#8795a3);box-shadow:0 2px 6px #0005;font:700 13px Archivo,sans-serif;white-space:nowrap;width:max-content;transform:translate(-50%,-50%);position:relative}
 .pin svg{width:22px;height:22px}
-.pin.c{border-color:#8795a3}.pin.s0{--sc:var(--okb)}.pin.s1{--sc:var(--warnb)}.pin.s2{--sc:var(--badb)}
+.pin.c,.pin.s-2,.pin.s-1{border-color:#8795a3}.pin.s0{--sc:var(--okb)}.pin.s1{--sc:var(--warnb)}.pin.s2{--sc:var(--badb)}
 .pin.on{transform:translate(-50%,-50%) scale(1.25);z-index:3;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 50%,transparent),0 2px 8px #0006}
 .pin.tmp{border-style:dashed}
 .mk{background:none;border:0}
@@ -236,6 +236,9 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .ch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .ch h3{font-size:17px}.ch small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
 .pill{flex:none;border-radius:999px;padding:4px 10px;font:700 13px Archivo,sans-serif;white-space:nowrap;color:#fff;background:var(--sc,#8795a3)}
+.pill.s-2,.pill.s-1{background:var(--soft);color:var(--mute)}
+.tomo{border:0;background:none;color:var(--acc);font:700 inherit Archivo,sans-serif;font-size:inherit;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.verd .tomo{font-size:15px}
+.tomo2{max-width:260px;margin-top:10px}
 .pill.s0{background:var(--okb)}.pill.s1{background:var(--warnb);color:#2b1d00}.pill.s2{background:var(--badb)}
 .pill{font-weight:600}
 .win{margin:6px 0 0;font-size:14.5px}
@@ -438,8 +441,8 @@ const TH = {
 };
 const WHY = {vento: 'raffiche forti', freddo: 'freddo percepito intenso', pioggia: 'pioggia', neve: 'nevicate', prob: 'pioggia probabile', temporale: 'temporali',
   instab: 'aria instabile, possibili temporali', nebbia: 'nebbia o nubi basse', suolo: 'neve al suolo', gelo: 'sotto lo zero termico: ghiaccio possibile', caldo: 'caldo', buio: 'buio'};
-const ST = {0: 'Via libera', 1: 'Con prudenza', 2: 'Meglio di no', '-1': 'Senza dati'};
-const STC = {0: 'Via libera', 1: 'Variabile', 2: 'Brutto tempo', '-1': 'Senza dati'};
+const ST = {0: 'Via libera', 1: 'Con prudenza', 2: 'Meglio di no', '-1': 'Senza dati', '-2': 'Luce finita'};
+const STC = {0: 'Via libera', 1: 'Variabile', 2: 'Brutto tempo', '-1': 'Senza dati', '-2': 'Sera'};
 const TYP = {v: 'vetta', r: 'rifugio / valico', p: 'paese', c: 'città'};
 const FSICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const MIE = {id: 'mie', nome: 'I miei punti', sotto: 'Salvati e cercati', c: '#8a6378', punti: []};
@@ -545,9 +548,9 @@ function dayInfo(F, d, pt, lv) {
     if (d === 0 && t < nk) continue;
     hrs.push({i, hh, ...hour(h, i, pt, E, lv)});
   }
-  const di = {iso, hrs, sr, ss, over: d === 0 && !hrs.length};
+  const di = {iso, hrs, sr, ss, over: d === 0 && !hrs.length, wc: dl.weather_code?.[d], tmax: dl.temperature_2m_max?.[d], tmin: dl.temperature_2m_min?.[d], prs: dl.precipitation_sum?.[d], sns: dl.snowfall_sum?.[d], ppm: dl.precipitation_probability_max?.[d], uv: dl.uv_index_max?.[d]};
   const data = hrs.filter(x => x.c >= 0);
-  if (!data.length) { di.st = -1; return di; }
+  if (!data.length) { di.st = di.over ? -2 : -1; return di; }
   // finestra: tratto più lungo senza rosso, a parità con meno ambra
   let best = null, cur = null;
   for (const x of data) {
@@ -587,7 +590,7 @@ function hazards(di) {
   return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, l]) => ({k, l, t: k === 'vento' && di.gmax != null ? `${HZ[k]} ${r0(di.gmax)} km/h` : k === 'suolo' && di.snow ? `${HZ[k]} ${r0(di.snow * 100)} cm` : HZ[k]}));
 }
 const hzHTML = (di, max = 4) => { const h = hazards(di).filter(x => x.l >= 1 || S.lv === 'e'); return h.length ? `<div class="hzs">${h.slice(0, max).map(x => `<span class="hz l${Math.floor(x.l)}">${x.l >= 2 ? '⚠ ' : ''}${esc(x.t)}</span>`).join('')}</div>` : ''; };
-const winTxt = di => di.over ? 'Per oggi la luce è finita: guarda domani.' : di.win ? `Finestra migliore <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]} dalle ${di.after.hh}` : ''}` : 'Nessuna finestra buona con la luce';
+const winTxt = di => di.over ? 'Per oggi la luce è finita. <button class="tomo" data-day="1">Guarda domani →</button>' : di.win ? `Finestra migliore <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]} dalle ${di.after.hh}` : ''}` : 'Nessuna finestra buona con la luce';
 const whyTxt = arr => arr && arr.length ? arr.map(k => WHY[k]).join(', ').replace(/^./, c => c.toUpperCase()) : '';
 
 /* ---------------------------------------------------------------- allerte (Protezione Civile) */
@@ -671,7 +674,7 @@ function renderTabs() {
   $('tabs').innerHTML = allGroups().map(g => {
     const F = FC[g.id];
     let sub = g.sotto;
-    if (F && F.pts && g.id !== 'ita') { const n = g.punti.filter((p, i) => F.pts[i] && (dayInfo(F.pts[i], S.day, p, S.lv) || {}).st === 0).length; sub = `${n} di ${g.punti.length} via libera`; }
+    if (F && F.pts && g.id !== 'ita') { const ds = g.punti.map((p, i) => F.pts[i] ? (dayInfo(F.pts[i], S.day, p, S.lv) || {}).st : null); const n = ds.filter(x => x === 0).length; sub = ds.length && ds.every(x => x === -2) ? 'Luce finita per oggi' : `${n} di ${g.punti.length} via libera`; }
     else if (g.id === 'mie') sub = g.punti.length ? `${g.punti.length} salvati` : 'Cerca o tocca la mappa';
     return `<button class="tab" data-tab="${g.id}" style="--c:${g.c}" aria-pressed="${S.tab === g.id}"><svg aria-hidden="true"><use href="#ridge"/></svg><span>${esc(g.nome)}<small>${esc(sub)}</small></span></button>`;
   }).join('');
@@ -703,6 +706,8 @@ function areaStats(g, F) {
   const lab = city ? STC : ST;
   let h = `<h2>${esc(g.nome)} <small>${dayName(iso, S.day)} · livello ${LV[S.lv].n.toLowerCase()}</small></h2>`;
   if (!g.punti.length) return h + `<p class="why">Qui compaiono i luoghi che salvi con la stella. Cerca una cima o un paese in alto, oppure tocca la mappa in un punto qualsiasi.</p>`;
+  const sera = res.filter(r => r && r.st === -2).length;
+  if (!tot && sera) return h + `<p class="why">È sera: per oggi la luce è finita in tutta la zona e il semaforo valuta solo le ore di luce.</p><button class="pbtn tomo2" data-day="1">Guarda domani</button>`;
   if (!tot) return h + `<p class="why">${F && F.err ? 'Previsioni non disponibili.' : 'Carico le previsioni…'}</p>`;
   h += `<div class="bar" role="img" aria-label="${n[0]} ${lab[0]}, ${n[1]} ${lab[1]}, ${n[2]} ${lab[2]}">${n.map((x, k) => x ? `<i style="width:${x / tot * 100}%;background:var(--${['okb', 'warnb', 'badb'][k]})"></i>` : '').join('')}</div>`;
   h += `<div class="leg3">${n.map((x, k) => `<span><b>${x}</b> ${lab[k].toLowerCase()}</span>`).join('')}</div>`;
