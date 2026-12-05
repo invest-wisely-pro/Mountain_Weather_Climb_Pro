@@ -1545,7 +1545,15 @@ $('mleg').addEventListener('click', e => {
 $('zin').onclick = () => map.zoomIn(); $('zout').onclick = () => map.zoomOut();
 $('zall').onclick = () => renderPins(true);
 $('zfs').onclick = () => { const fs = $('mapwrap').classList.toggle('fs'); document.body.classList.toggle('fsmap', fs); $('zfs').setAttribute('aria-label', fs ? 'Chiudi lo schermo intero' : 'Mappa a schermo intero'); $('zfs').innerHTML = fs ? '✕' : FSICO; setTimeout(() => map.invalidateSize(), 50); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+// Tornando all'app: se è rimasta in sottofondo per più di 3 ore si ricarica tutta (versione nuova dell'app e dati freschi),
+// altrimenti aggiorna solo le previsioni se hanno più di 15 minuti.
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  if (hiddenAt && Date.now() - hiddenAt > 3 * 3600e3 && navigator.onLine !== false) { location.reload(); return; }
+  tick();
+});
 function tick() {
   const F = FC[S.tab];
   if (document.hidden) return;

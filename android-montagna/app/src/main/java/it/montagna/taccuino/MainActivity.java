@@ -63,7 +63,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setBuiltInZoomControls(true);        // pizzico per ingrandire la mappa
         s.setDisplayZoomControls(false);
-        s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        // Con la rete si scarica sempre la pagina aggiornata (niente copie vecchie del browser);
+        // senza rete l'app mostra l'ultima versione salvata dal service worker.
+        s.setCacheMode(isOnline() ? WebSettings.LOAD_NO_CACHE : WebSettings.LOAD_CACHE_ELSE_NETWORK);
         s.setUserAgentString(s.getUserAgentString() + " MontagnaApp/" + BuildConfig.VERSION_NAME + (tv ? " TV" : ""));
 
         web.addJavascriptInterface(new Bridge(), "MontagnaAndroid");

@@ -10,7 +10,7 @@
 
 Scrive montagna/punti.json (solo se sposta qualcosa), montagna/dati/stato.json e tools/rapporto_montagna.md.
 """
-import json, os, sys, time, datetime, urllib.request, urllib.parse
+import json, os, sys, time, math, datetime, urllib.request, urllib.error, urllib.parse
 
 BASE = os.path.join(os.path.dirname(__file__), '..')
 PUNTI = os.path.join(BASE, 'montagna', 'punti.json')
@@ -33,7 +33,9 @@ FACOLTATIVE = {'snowfall_height', 'lightning_potential', 'lifted_index'}
 C = ['temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation', 'is_day', 'cloud_cover']
 
 
-def get(url, tent=3):
+def get(url, tent=5):
+    """Scarica un JSON. Se Open-Meteo risponde 429 (troppe richieste) aspetta quanto chiede, poi riprova."""
+    err = None
     for k in range(tent):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
@@ -43,10 +45,35 @@ def get(url, tent=3):
             if e.code == 400:
                 return {'error': True, 'reason': body}
             err = e
+            if e.code == 429:
+                attesa = int(e.headers.get('Retry-After') or 0) or 65 * (k + 1)
+                print(f'Open-Meteo chiede di rallentare: aspetto {attesa} s')
+                time.sleep(min(attesa, 300))
+                continue
         except Exception as e:
             err = e
-        time.sleep(3 * (k + 1))
+        time.sleep(5 * (k + 1))
     raise err
+
+
+class Ritmo:
+    """Open-Meteo conta ogni coordinata come una richiesta: ne mandiamo al massimo PUNTI_AL_MINUTO."""
+    PUNTI_AL_MINUTO = 300
+
+    def __init__(self):
+        self.storia = []
+
+    def aspetta(self, n):
+        while True:
+            ora = time.time()
+            self.storia = [(t, k) for t, k in self.storia if ora - t < 60]
+            if sum(k for _, k in self.storia) + n <= self.PUNTI_AL_MINUTO:
+                self.storia.append((ora, n))
+                return
+            time.sleep(max(1, 60 - (ora - self.storia[0][0]) + 0.5))
+
+
+RITMO = Ritmo()
 
 
 def quote(coords):
@@ -54,71 +81,105 @@ def quote(coords):
     out = []
     for i in range(0, len(coords), 100):
         part = coords[i:i + 100]
+        RITMO.aspetta(len(part))
         j = get('https://api.open-meteo.com/v1/elevation?latitude=%s&longitude=%s' % (','.join('%.5f' % c[0] for c in part), ','.join('%.5f' % c[1] for c in part)))
         out += j['elevation']
-        time.sleep(0.4)
     return out
 
 
-def griglia(lat, lon, passi=4, m=100):
+PASSI, METRI = 3, 130
+
+
+def griglia(lat, lon, passi=PASSI, m=METRI):
     dlat = m / 111320.0
-    dlon = m / (111320.0 * max(0.2, __import__('math').cos(__import__('math').radians(lat))))
+    dlon = m / (111320.0 * max(0.2, math.cos(math.radians(lat))))
     return [(lat + i * dlat, lon + j * dlon) for i in range(-passi, passi + 1) for j in range(-passi, passi + 1)]
 
 
+def recente(p, giorni=90):
+    try:
+        return (datetime.date.today() - datetime.date.fromisoformat(p.get('ok', ''))).days < giorni
+    except ValueError:
+        return False
+
+
 def controlla_punti(dati, righe):
-    spostati, dubbi = 0, 0
+    spostati, dubbi, saltati = 0, 0, []
+    forza = os.environ.get('FORZA') == '1'
     for g in dati['gruppi']:
         for p in g['punti']:
             if p.get('el') is None:
                 continue
-            if p['t'] == 'v':
-                pts = griglia(p['lat'], p['lon'])
-                z = quote(pts)
-                here = z[len(z) // 2]
-                # Solo i punti più alti dei loro 8 vicini (cime vere), poi quello con la quota più simile e più vicino:
-                # così una vetta non salta sulla cima accanto, anche se è un po' più alta.
-                n = 9
-                cime = []
-                for r in range(1, n - 1):
-                    for c in range(1, n - 1):
-                        i = r * n + c
-                        if z[i] is None:
-                            continue
-                        vic = [z[(r + dr) * n + c + dc] for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
-                        if all(x is None or z[i] >= x for x in vic):
-                            dist = 100 * ((r - 4) ** 2 + (c - 4) ** 2) ** 0.5
-                            cime.append((abs(z[i] - p['el']) + dist * 0.05, i))
-                k = min(cime)[1] if cime else max(range(len(z)), key=lambda i: z[i] if z[i] is not None else -1e9)
-                if z[k] is not None and abs(z[k] - p['el']) <= 80:
-                    nlat, nlon = round(pts[k][0], 4), round(pts[k][1], 4)
-                    if (nlat, nlon) != (p['lat'], p['lon']):
-                        righe.append(f"- **{p['n']}**: spostata sulla cima del terreno ({p['lat']}, {p['lon']} → {nlat}, {nlon}; terreno {z[k]:.0f} m, quota scritta {p['el']} m)")
-                        p['lat'], p['lon'] = nlat, nlon
-                        spostati += 1
-                    p['ok'] = datetime.date.today().isoformat()
-                else:
-                    dubbi += 1
-                    righe.append(f"- ⚠️ **{p['n']}**: nel raggio di 400 m il terreno arriva a {z[k]:.0f} m (qui {here:.0f} m), la quota scritta è {p['el']} m. Coordinate da ricontrollare a mano.")
-            else:
-                z = quote([(p['lat'], p['lon'])])[0]
-                if z is not None and abs(z - p['el']) > 150:
-                    dubbi += 1
-                    righe.append(f"- ⚠️ **{p['n']}**: terreno a {z:.0f} m, quota scritta {p['el']} m.")
+            if not forza and recente(p):
+                continue
+            try:
+                d_sp, d_du = controlla_punto(p, righe)
+                spostati += d_sp; dubbi += d_du
+            except Exception as e:
+                saltati.append(p['n'])
+                print(f"{p['n']}: non controllato ({e})")
+    if saltati:
+        righe.append('- Non controllati questa volta (ci riprova al prossimo giro): ' + ', '.join(saltati))
+    return spostati, dubbi
+
+
+def controlla_punto(p, righe):
+    spostati, dubbi = 0, 0
+    if p['t'] == 'v':
+        pts = griglia(p['lat'], p['lon'])
+        z = quote(pts)
+        here = z[len(z) // 2]
+        # Solo i punti più alti dei loro 8 vicini (cime vere), poi quello con la quota più simile e più vicino:
+        # così una vetta non salta sulla cima accanto, anche se è un po' più alta.
+        n = 2 * PASSI + 1
+        cime = []
+        for r in range(1, n - 1):
+            for c in range(1, n - 1):
+                i = r * n + c
+                if z[i] is None:
+                    continue
+                vic = [z[(r + dr) * n + c + dc] for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+                if all(x is None or z[i] >= x for x in vic):
+                    dist = METRI * ((r - PASSI) ** 2 + (c - PASSI) ** 2) ** 0.5
+                    cime.append((abs(z[i] - p['el']) + dist * 0.05, i))
+        k = min(cime)[1] if cime else max(range(len(z)), key=lambda i: z[i] if z[i] is not None else -1e9)
+        if z[k] is not None and abs(z[k] - p['el']) <= 80:
+            nlat, nlon = round(pts[k][0], 4), round(pts[k][1], 4)
+            if (nlat, nlon) != (p['lat'], p['lon']):
+                righe.append(f"- **{p['n']}**: spostata sulla cima del terreno ({p['lat']}, {p['lon']} → {nlat}, {nlon}; terreno {z[k]:.0f} m, quota scritta {p['el']} m)")
+                p['lat'], p['lon'] = nlat, nlon
+                spostati += 1
+            p['ok'] = datetime.date.today().isoformat()
+        else:
+            dubbi += 1
+            righe.append(f"- ⚠️ **{p['n']}**: nel raggio di {PASSI * METRI} m il terreno arriva a {z[k]:.0f} m (qui {here:.0f} m), la quota scritta è {p['el']} m. Coordinate da ricontrollare a mano.")
+    else:
+        z = quote([(p['lat'], p['lon'])])[0]
+        if z is not None and abs(z - p['el']) > 150:
+            dubbi += 1
+            righe.append(f"- ⚠️ **{p['n']}**: terreno a {z:.0f} m, quota scritta {p['el']} m.")
+        else:
+            p['ok'] = datetime.date.today().isoformat()
     return spostati, dubbi
 
 
 def controlla_servizi(righe):
     mancanti, problemi = [], []
     q = {'latitude': 42.8208, 'longitude': 13.2675, 'elevation': 2476, 'hourly': ','.join(H), 'daily': ','.join(D), 'current': ','.join(C), 'timezone': 'Europe/Rome', 'forecast_days': 2}
-    j = get('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q, safe=','))
+    try:
+        j = get('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q, safe=','))
+    except Exception as e:
+        j = {'error': True, 'reason': f'non raggiungibile ({e})'}
     tolte = []
     while j.get('error') and 'invalid String value' in j.get('reason', '') and len(tolte) < 10:
         bad = j['reason'].split('invalid String value')[1].split()[0]
         tolte.append(bad)
         for k in ('hourly', 'daily', 'current'):
             q[k] = ','.join(x for x in q[k].split(',') if x != bad)
-        j = get('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q, safe=','))
+        try:
+            j = get('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q, safe=','))
+        except Exception as e:
+            j = {'error': True, 'reason': f'non raggiungibile ({e})'}
     if j.get('error'):
         problemi.append('Open-Meteo risponde con un errore: ' + j.get('reason', '')[:200])
     else:
@@ -205,6 +266,8 @@ def main():
     prima = json.dumps(dati, ensure_ascii=False, sort_keys=True)
     righe_p, righe_s = [], []
     sp, du = controlla_punti(dati, righe_p)
+    if json.dumps(dati, ensure_ascii=False, sort_keys=True) != prima:
+        open(PUNTI, 'w', encoding='utf-8').write(json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
     man, prob = controlla_servizi(righe_s)
     cam = controlla_webcam(dati, righe_s)
     if json.dumps(dati, ensure_ascii=False, sort_keys=True) != prima:
