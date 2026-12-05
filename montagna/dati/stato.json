@@ -1,12 +1,10 @@
 {
- "controllo": "2026-12-05T23:32Z",
+ "controllo": "2026-12-05T23:45Z",
  "esito": "qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)",
- "vette_spostate": 3,
- "punti_dubbi": 9,
+ "vette_spostate": 60,
+ "punti_dubbi": 4,
  "variabili_mancanti": [],
- "problemi": [
-  "La ricerca dei luoghi non trova \"Vettore\""
- ],
+ "problemi": [],
  "webcam_da_ricontrollare": [],
  "ensemble": [
   "dwd_icon_seamless_eps",
