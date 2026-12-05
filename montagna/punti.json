@@ -20,15 +20,18 @@
        "n": "Webcam attorno a Forca di Presta (Windfinder)",
        "u": "https://www.windfinder.com/webcams/forca_di_presta"
       }
-     ]
+     ],
+     "osm": ""
     },
     {
      "n": "Cima del Redentore",
      "t": "v",
      "el": 2449,
-     "lat": 42.8303,
+     "lat": 42.8268,
      "lon": 13.2539,
-     "a": "Cresta del Vettore"
+     "a": "Cresta del Vettore",
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Pizzo del Diavolo",
@@ -36,7 +39,8 @@
      "el": 2410,
      "lat": 42.8325,
      "lon": 13.2667,
-     "a": "Cresta del Vettore"
+     "a": "Cresta del Vettore",
+     "osm": ""
     },
     {
      "n": "Lago di Pilato",
@@ -45,7 +49,8 @@
      "lat": 42.8264,
      "lon": 13.2603,
      "a": "Sotto il Vettore",
-     "i": "Piccolo lago glaciale chiuso tra le cime del Vettore: a fine estate può ridursi a due pozze."
+     "i": "Piccolo lago glaciale chiuso tra le cime del Vettore: a fine estate può ridursi a due pozze.",
+     "osm": ""
     },
     {
      "n": "Rifugio Zilioli",
@@ -53,7 +58,9 @@
      "el": 2240,
      "lat": 42.8139,
      "lon": 13.2633,
-     "a": "Forca delle Ciaule"
+     "a": "Forca delle Ciaule",
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Forca di Presta",
@@ -67,7 +74,8 @@
        "n": "Webcam della zona (Windfinder)",
        "u": "https://www.windfinder.com/webcams/forca_di_presta"
       }
-     ]
+     ],
+     "osm": ""
     },
     {
      "n": "Castelluccio di Norcia",
@@ -89,7 +97,8 @@
      "el": 2200,
      "lat": 42.8597,
      "lon": 13.2322,
-     "a": "Cresta centrale"
+     "a": "Cresta centrale",
+     "osm": ""
     },
     {
      "n": "Monte Porche",
@@ -97,15 +106,18 @@
      "el": 2233,
      "lat": 42.8711,
      "lon": 13.2392,
-     "a": "Cresta centrale"
+     "a": "Cresta centrale",
+     "osm": ""
     },
     {
      "n": "Monte Sibilla",
      "t": "v",
      "el": 2173,
-     "lat": 42.8961,
-     "lon": 13.2583,
-     "a": "Montemonaco"
+     "lat": 42.8996,
+     "lon": 13.2631,
+     "a": "Montemonaco",
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Monte Priora",
@@ -113,7 +125,8 @@
      "el": 2332,
      "lat": 42.9558,
      "lon": 13.2953,
-     "a": "Pizzo della Regina"
+     "a": "Pizzo della Regina",
+     "osm": ""
     },
     {
      "n": "Pizzo Berro",
@@ -121,21 +134,24 @@
      "el": 2259,
      "lat": 42.9472,
      "lon": 13.2689,
-     "a": "Gruppo del Bove"
+     "a": "Gruppo del Bove",
+     "osm": ""
     },
     {
      "n": "Monte Bove Nord",
      "t": "v",
      "el": 2112,
-     "lat": 42.9303,
-     "lon": 13.2003,
+     "lat": 42.9268,
+     "lon": 13.1987,
      "a": "Ussita",
      "cam": [
       {
        "n": "Frontignano, sotto il Bove (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/frontignano.html"
       }
-     ]
+     ],
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Rifugio del Fargno",
@@ -143,7 +159,9 @@
      "el": 1811,
      "lat": 42.9675,
      "lon": 13.2564,
-     "a": "Forcella del Fargno"
+     "a": "Forcella del Fargno",
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Monte Castel Manardo",
@@ -157,7 +175,8 @@
        "n": "Bolognola, verso il Castel Manardo (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/bolognola-monte-castelmanardo.html"
       }
-     ]
+     ],
+     "osm": ""
     },
     {
      "n": "Forca Canapine",
@@ -165,7 +184,9 @@
      "el": 1541,
      "lat": 42.7586,
      "lon": 13.2081,
-     "a": "Norcia · Arquata"
+     "a": "Norcia · Arquata",
+     "osm": "",
+     "ok": "2026-12-05"
     },
     {
      "n": "Frontignano",
