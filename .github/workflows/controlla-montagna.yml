@@ -1,0 +1,30 @@
+name: Controlla Taccuino di Montagna
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pubblica-montagna
+  cancel-in-progress: false
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Controlla punti e servizi
+        run: python tools/montagna_controllo.py
+      - name: Pubblica se è cambiato
+        run: |
+          git config user.name "controlla-montagna"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add montagna/punti.json montagna/dati/stato.json tools/rapporto_montagna.md
+          if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
+          git commit -m "Controllo montagna: $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push
