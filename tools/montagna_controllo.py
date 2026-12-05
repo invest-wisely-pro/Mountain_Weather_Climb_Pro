@@ -140,52 +140,77 @@ TIPI_OSM = {'v': {('natural', 'peak'), ('natural', 'volcano')},
             'r': {('tourism', 'alpine_hut'), ('tourism', 'wilderness_hut'), ('amenity', 'shelter')}}
 
 
+OSM_GIU = 0  # errori di rete di fila: dopo 4 smette di cercare per questo giro
+
+
 def osm_cerca(p):
-    """Cerca il luogo per nome su OpenStreetMap entro 8 km (senza chiave). Restituisce (lat, lon, quota, id) o None."""
+    """Cerca il luogo per nome su OpenStreetMap entro circa 8 km (senza chiave).
+    Restituisce (lat, lon, quota, id), None se non c'è, 'rete' se il servizio non risponde."""
+    global OSM_GIU
     import re
+    if OSM_GIU >= 4:
+        return 'rete'
     nome = re.sub(r'\s*\(.*?\)', '', p['n']).strip()
-    esc = re.sub(r'([\\.^$|?*+()\[\]{}"])', r'\\\1', nome)
-    q = f'[out:json][timeout:25];nwr["name"~"^{esc}$",i](around:8000,{p["lat"]},{p["lon"]});out center tags;'
-    for url in OVERPASS:
-        try:
-            time.sleep(2)
-            req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers=UA)
-            with urllib.request.urlopen(req, timeout=60) as r:
-                el = json.loads(r.read().decode('utf-8')).get('elements', [])
-            break
-        except Exception as e:
-            print(f"OpenStreetMap ({url}) non risponde per {p['n']}: {e}")
-            el = None
-    if not el:
-        return None
     tipi = TIPI_OSM.get(p['t'], set())
+    cand = []
+    # 1) Nominatim: una richiesta, risposta in pochi secondi (regola d'uso: massimo 1 al secondo)
+    vb = f"{p['lon'] - 0.1},{p['lat'] + 0.075},{p['lon'] + 0.1},{p['lat'] - 0.075}"
+    url = ('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(
+        {'q': nome, 'format': 'jsonv2', 'viewbox': vb, 'bounded': 1, 'limit': 10, 'extratags': 1, 'accept-language': 'it'}))
+    ok = False
+    try:
+        time.sleep(1.2)
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
+            for e in json.loads(r.read().decode('utf-8')):
+                cand.append((float(e['lat']), float(e['lon']), {e.get('category'): e.get('type'), **(e.get('extratags') or {})},
+                             f"{e.get('osm_type', '')}/{e.get('osm_id', '')}", (e.get('name') or '').lower() == nome.lower()))
+        ok = True
+    except Exception as e:
+        print(f"Nominatim non risponde per {p['n']}: {e}")
+    # 2) di riserva Overpass, con tempi brevi
+    if not ok or not cand:
+        esc = re.sub(r'([\\.^$|?*+()\[\]{}"])', r'\\\1', nome)
+        q = f'[out:json][timeout:20];nwr["name"~"^{esc}$",i](around:8000,{p["lat"]},{p["lon"]});out center tags;'
+        try:
+            time.sleep(1)
+            req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(), headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                for e in json.loads(r.read().decode('utf-8')).get('elements', []):
+                    lat, lon = e.get('lat', e.get('center', {}).get('lat')), e.get('lon', e.get('center', {}).get('lon'))
+                    if lat is not None:
+                        cand.append((lat, lon, e.get('tags', {}), f"{e['type']}/{e['id']}", True))
+            ok = True
+        except Exception as e:
+            print(f"Overpass non risponde per {p['n']}: {e}")
+    if not ok:
+        OSM_GIU += 1
+        return 'rete'
+    OSM_GIU = 0
     best = None
-    for e in el:
-        t = e.get('tags', {})
-        lat, lon = e.get('lat', e.get('center', {}).get('lat')), e.get('lon', e.get('center', {}).get('lon'))
-        if lat is None:
-            continue
+    for lat, lon, t, oid, stesso_nome in cand:
         try:
             ele = float(str(t.get('ele', '')).replace(',', '.').replace('m', '').strip())
         except ValueError:
             ele = None
         tipo_ok = any(t.get(a) == b for a, b in tipi)
         quota_ok = ele is not None and p.get('el') and abs(ele - p['el']) <= 60
-        if not (tipo_ok or quota_ok):
+        if not (tipo_ok or quota_ok) or not stesso_nome and not quota_ok:
             continue
         dist = math.hypot((lat - p['lat']) * 111, (lon - p['lon']) * 111 * math.cos(math.radians(lat)))
         punteggio = dist - (5 if tipo_ok else 0) - (5 if quota_ok else 0)
         if best is None or punteggio < best[0]:
-            best = (punteggio, round(lat, 4), round(lon, 4), ele, f"{e['type']}/{e['id']}")
+            best = (punteggio, round(lat, 4), round(lon, 4), ele, oid)
     return best[1:] if best else None
 
 
 def controlla_punto(p, righe):
     spostati, dubbi = 0, 0
     # 1) prima la posizione dichiarata su OpenStreetMap (una volta sola per luogo), 2) poi la verifica sul terreno
-    if 'osm' not in p:
+    if not str(p.get('osm', '')).startswith(('node', 'way', 'relation', 'no')):  # '' = giro precedente andato a vuoto: riprova
         o = osm_cerca(p)
-        if o:
+        if o == 'rete':
+            pass  # servizio giù: riprova al prossimo giro
+        elif o:
             lat, lon, ele, oid = o
             if (lat, lon) != (p['lat'], p['lon']):
                 righe.append(f"- **{p['n']}**: posizione presa da OpenStreetMap ({p['lat']}, {p['lon']} → {lat}, {lon}{f'; quota OSM {ele:.0f} m' if ele else ''})")
@@ -193,7 +218,7 @@ def controlla_punto(p, righe):
                 spostati += 1
             p['osm'] = oid
         else:
-            p['osm'] = ''
+            p['osm'] = 'no'  # cercato, non trovato: resta il controllo sul terreno
     if p['t'] == 'v':
         pts = griglia(p['lat'], p['lon'])
         z = quote(pts)
@@ -285,9 +310,9 @@ def controlla_servizi(righe):
         except Exception as e:
             problemi.append(f'{nome} non raggiungibile: {e}')
     try:
-        g = get('https://geocoding-api.open-meteo.com/v1/search?name=Vettore&count=3&language=it&format=json&countryCode=IT')
+        g = get('https://geocoding-api.open-meteo.com/v1/search?name=Norcia&count=3&language=it&format=json&countryCode=IT')
         if not g.get('results'):
-            problemi.append('La ricerca dei luoghi non trova "Vettore"')
+            problemi.append('La ricerca dei luoghi non trova "Norcia"')
     except Exception as e:
         problemi.append('Ricerca dei luoghi non raggiungibile: %s' % e)
     try:
