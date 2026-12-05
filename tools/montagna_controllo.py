@@ -7,6 +7,7 @@
 3. Servizi: controlla che Open-Meteo dia ancora tutte le variabili e i modelli usati dall'app, e che ricerca, radar,
    sentieri e rilievo rispondano.
 4. Webcam: controlla che le pagine delle webcam dei luoghi rispondano ancora.
+5. Previsioni d'insieme: trova i nomi dei modelli accettati e li salva in montagna/dati/stato.json per l'app.
 
 Scrive montagna/punti.json (solo se sposta qualcosa), montagna/dati/stato.json e tools/rapporto_montagna.md.
 """
@@ -234,6 +235,39 @@ def controlla_servizi(righe):
     return mancanti, problemi
 
 
+ENS_SETS = [['dwd_icon_seamless_eps', 'ecmwf_ifs025_ensemble'], ['icon_seamless', 'ecmwf_ifs025'], ['dwd_icon_seamless_eps'], ['icon_seamless']]
+
+
+def controlla_insieme(righe):
+    """Trova i nomi dei modelli d'insieme (probabilità) che il servizio accetta e li salva per l'app."""
+    for set0 in ENS_SETS:
+        sel = list(set0)
+        for _ in range(4):
+            if not sel:
+                break
+            url = ('https://ensemble-api.open-meteo.com/v1/ensemble?latitude=42.82&longitude=13.27&hourly=temperature_2m'
+                   '&forecast_days=2&timezone=Europe%2FRome&models=' + ','.join(sel))
+            try:
+                RITMO.aspetta(40)
+                j = get(url)
+            except Exception as e:
+                righe.append(f'- ⚠️ Previsioni d\'insieme non raggiungibili: {e}')
+                return []
+            if j.get('error'):
+                r = j.get('reason', '')
+                bad = r.split('invalid String value')[1].split()[0] if 'invalid String value' in r else None
+                if bad in sel:
+                    sel.remove(bad)
+                    continue
+                break
+            h = j.get('hourly', {})
+            if any(k.startswith('temperature_2m') for k in h if k != 'time'):
+                return sel
+            break
+    righe.append('- ⚠️ Previsioni d\'insieme: nessun modello risponde (l\'app nasconde le probabilità)')
+    return []
+
+
 def controlla_webcam(dati, righe):
     """Ogni pagina di webcam deve ancora rispondere; quelle che non rispondono finiscono nel rapporto (non vengono tolte)."""
     viste, rotte = {}, []
@@ -270,11 +304,12 @@ def main():
         open(PUNTI, 'w', encoding='utf-8').write(json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
     man, prob = controlla_servizi(righe_s)
     cam = controlla_webcam(dati, righe_s)
+    ens = controlla_insieme(righe_s)
     if json.dumps(dati, ensure_ascii=False, sort_keys=True) != prima:
         open(PUNTI, 'w', encoding='utf-8').write(json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
     oggi = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
     esito = 'tutto a posto' if not (du or man or prob or cam) else 'qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)'
-    json.dump({'controllo': oggi, 'esito': esito, 'vette_spostate': sp, 'punti_dubbi': du, 'variabili_mancanti': sorted(set(man)), 'problemi': prob, 'webcam_da_ricontrollare': cam},
+    json.dump({'controllo': oggi, 'esito': esito, 'vette_spostate': sp, 'punti_dubbi': du, 'variabili_mancanti': sorted(set(man)), 'problemi': prob, 'webcam_da_ricontrollare': cam, 'ensemble': ens},
               open(STATO, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     rap = [f'# Rapporto del Taccuino di Montagna', '', f'Controllo del {oggi}: **{esito}**.', '', '## Punti', ''] + (righe_p or ['- Tutti i punti tornano con il terreno.']) + \
           ['', '## Servizi', ''] + (righe_s or ['- Open-Meteo, ricerca dei luoghi, radar, sentieri, rilievo e webcam rispondono.'])

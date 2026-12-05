@@ -1,5 +1,5 @@
 /* Taccuino di Montagna — service worker: l'app si apre anche senza rete e mostra le ultime previsioni scaricate. */
-const VERSION = 'montagna-1.9';
+const VERSION = 'montagna-2.0';
 const FILES = ['./', 'index.html', 'punti.json', 'manifest.webmanifest', 'lib/leaflet.js', 'lib/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png'];
 const METEO = 'montagna-meteo', CARTE = 'montagna-carte', MAX_CARTE = 2500;
 
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   // Previsioni Open-Meteo: sempre fresche, ma l'ultima risposta resta per quando manca la rete.
-  if (u.host === 'api.open-meteo.com') { e.respondWith(retePoiCopia(r, METEO, null, e.clientId)); return; }
+  if (u.host === 'api.open-meteo.com' || u.host === 'ensemble-api.open-meteo.com') { e.respondWith(retePoiCopia(r, METEO, null, e.clientId)); return; }
   // Ricerca luoghi e radar: solo rete.
   if (u.host.endsWith('open-meteo.com') || u.host.endsWith('rainviewer.com')) return;
   // Tessere delle carte: prima la copia salvata (i luoghi già visti restano anche senza rete).

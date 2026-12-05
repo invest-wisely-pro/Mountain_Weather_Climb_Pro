@@ -292,7 +292,7 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
     <p>Previsioni: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), che sceglie i modelli migliori per l'Italia, tra cui ICON-2I di ItaliaMeteo-ARPAE a 2 km, con la temperatura corretta alla quota di ogni punto. Si aggiornano da sole ogni 15 minuti.<br>
     Allerte: <a href="https://github.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica" target="_blank" rel="noopener">Bollettino di criticità della Protezione Civile</a> (CC BY 4.0), aggiornato ogni due ore da un'automazione.<br>
     Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a>. Carte: <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> e <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Sentieri segnati: <a href="https://hiking.waymarkedtrails.org/" target="_blank" rel="noopener">Waymarked Trails</a>. Fasce di quota e pendenze calcolate dall'app sui <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data): modello del terreno con celle di decine di metri, utile per orientarsi ma non per valutare un singolo pendio.<br>
-    Affidabilità: la previsione di ogni luogo è confrontata con ICON-2I (ItaliaMeteo), ICON (DWD), ECMWF, GFS (NOAA) e Météo-France. Ricerca dei luoghi: Open-Meteo (GeoNames).<br>
+    Affidabilità: la previsione di ogni luogo è confrontata con ICON-2I (ItaliaMeteo), ICON (DWD), ECMWF, GFS (NOAA) e Météo-France. Probabilità: previsioni d'insieme <a href="https://open-meteo.com/en/docs/ensemble-api" target="_blank" rel="noopener">Open-Meteo Ensemble</a> (ICON-EPS del DWD ed ECMWF IFS, oltre 90 scenari). Ricerca dei luoghi: Open-Meteo (GeoNames).<br>
     Neve e valanghe: consulta sempre il <a href="https://meteomont.carabinieri.it/home" target="_blank" rel="noopener">bollettino Meteomont</a> dei Carabinieri prima di un'uscita su neve.</p>
     <p id="stato"></p>
   </details>
@@ -373,6 +373,9 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .mlab{position:sticky;left:0;display:inline-block;max-width:calc(100vw - 60px);padding:2px 10px;font-size:12.5px;font-weight:600;color:var(--mute);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:0 8px 8px 0;white-space:normal}
 .lk{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:3px}.lk.dsh{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}.lk.thin{height:2px;background:currentColor;opacity:.5}
 .nowc{background:var(--accs);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:15px}.nowc small{color:var(--mute)}
+.ens td{white-space:nowrap}.ens td:first-child{font-weight:700}.ens tr.me td{background:var(--accs)}
+.pb{display:inline-block;width:42px;height:7px;border-radius:4px;background:var(--soft);margin-right:6px;vertical-align:1px;overflow:hidden}.pb i{display:block;height:100%;background:#7d8b97}.pb.pm i{background:var(--warnb)}.pb.ph i{background:var(--badb)}
+.verd .rel+.rel{margin-left:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#17222d;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 6px 20px #0006;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -416,6 +419,7 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 const API = 'https://api.open-meteo.com/v1/forecast';
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
 const RADAR = 'https://api.rainviewer.com/public/weather-maps.json';
+const ENS = 'https://ensemble-api.open-meteo.com/v1/ensemble';
 const TZ = 'Europe/Rome';
 const LEV = ['850', '800', '700', '600'];
 // Variabili per l'elenco (tanti punti insieme) e per la scheda (un punto, tutto).
@@ -1033,6 +1037,77 @@ function camHTML(p) {
   <p class="note">${L ? 'Le immagini dal vivo sono sulle pagine dei gestori e si aprono nel browser. ' : ''}"Webcam vicine" apre la mappa delle webcam di Windy centrata su questo punto. Guarda sempre l'ora dell'immagine: alcune si aggiornano di rado.</p>`;
 }
 
+/* ---------------------------------------------------------------- previsioni d'insieme (probabilità) */
+// Lo stesso modello fatto girare decine di volte con piccole differenze: la quota di scenari che prevede
+// un fenomeno è la sua probabilità. Nomi dei modelli da provare in ordine (il controllo del lunedì salva quelli validi).
+const ENS_SETS = [['dwd_icon_seamless_eps', 'ecmwf_ifs025_ensemble'], ['icon_seamless', 'ecmwf_ifs025'], ['dwd_icon_seamless_eps'], ['icon_seamless']];
+const ENS_N = {dwd_icon_seamless_eps: 'ICON (DWD)', icon_seamless: 'ICON (DWD)', ecmwf_ifs025_ensemble: 'ECMWF', ecmwf_ifs025: 'ECMWF'};
+const ENS_V = ['temperature_2m', 'precipitation', 'snowfall', 'wind_gusts_10m'];
+let ENSOK = null;
+async function ensemble(p) {
+  const sets = ENSOK ? [ENSOK] : ENS_SETS;
+  for (const set0 of sets) {
+    let set = set0.slice();
+    for (let t = 0; t < 4 && set.length; t++) {
+      const url = `${ENS}?latitude=${p.lat}&longitude=${p.lon}${p.el != null ? '&elevation=' + p.el : ''}&hourly=${ENS_V.join(',')}&models=${set.join(',')}&timezone=${encodeURIComponent(TZ)}&forecast_days=7`;
+      try {
+        const {j} = await getJSON(url), h = j.hourly || {};
+        // ogni serie (membro di ogni modello) è uno scenario: va bene qualunque nome dia il servizio ai membri
+        const M = {};
+        for (const v of ENS_V) M[v] = Object.keys(h).filter(k => k === v || k.startsWith(v + '_')).map(k => h[k]);
+        if (!M.temperature_2m.length) break;
+        return {time: h.time, M, n: M.temperature_2m.length, models: set};
+      } catch (e) {
+        const m = e.reason && e.reason.match(/invalid String value (\S+)/);
+        if (m && set.includes(m[1])) { set = set.filter(x => x !== m[1]); continue; }
+        break;
+      }
+    }
+  }
+  return null;
+}
+const pct = (a, q) => { const b = a.filter(x => x != null).sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.max(0, Math.round(q * (b.length - 1))))] : null; };
+// Probabilità per un giorno, nelle ore di luce (per la temperatura massima tutto il giorno).
+function ensDay(E, F, d, lv) {
+  if (!E || !E.time) return null;
+  const iso = F.daily.time[d], sr = F.daily.sunrise?.[d], ss = F.daily.sunset?.[d];
+  const a = sr ? Math.floor(hOf(sr)) : 8, b = ss ? Math.ceil(hOf(ss)) : 17;
+  const all = [], day = [];
+  E.time.forEach((t, i) => { if (t.slice(0, 10) === iso) { all.push(i); const hh = +t.slice(11, 13); if (hh >= a && hh < b) day.push(i); } });
+  if (!all.length) return null;
+  const n = E.M.temperature_2m.length, sh = (f) => { let k = 0, c = 0; for (let m = 0; m < n; m++) { const r = f(m); if (r == null) continue; c++; if (r) k++; } return c ? Math.round(k / c * 100) : null; };
+  const sum = (v, m, ix) => { const s = E.M[v][m]; if (!s) return null; let t = 0, ok = false; for (const i of ix) if (s[i] != null) { t += s[i]; ok = true; } return ok ? t : null; };
+  const mx = (v, m, ix) => { const s = E.M[v][m]; if (!s) return null; let t = null; for (const i of ix) if (s[i] != null && (t == null || s[i] > t)) t = s[i]; return t; };
+  const T = TH[lv], tx = [];
+  for (let m = 0; m < n; m++) tx.push(mx('temperature_2m', m, all));
+  if (tx.every(x => x == null)) return null;
+  const ok = x => x != null;
+  return {
+    n: tx.filter(ok).length,
+    rain: sh(m => { const x = sum('precipitation', m, all); return ok(x) ? x >= 1 : null; }),
+    rainDay: sh(m => { const x = sum('precipitation', m, day); return ok(x) ? x >= 1 : null; }),
+    snow: E.M.snowfall.length ? sh(m => { const x = sum('snowfall', m, all); return ok(x) ? x >= 1 : null; }) : null,
+    g1: sh(m => { const x = mx('wind_gusts_10m', m, day); return ok(x) ? x >= T.g[0] : null; }),
+    g2: sh(m => { const x = mx('wind_gusts_10m', m, day); return ok(x) ? x >= T.g[1] : null; }),
+    t10: pct(tx, 0.1), t50: pct(tx, 0.5), t90: pct(tx, 0.9)
+  };
+}
+const ensLine = (E, F, d) => { const e = ensDay(E, F, d, S.lv); return e ? `<span class="rel">Su ${e.n} scenari: pioggia nelle ore di luce ${e.rainDay}%${e.snow ? ` · neve ${e.snow}%` : ''} · raffiche oltre ${TH[S.lv].g[0]} km/h ${e.g1}%</span>` : ''; };
+function ensHTML(E, F) {
+  if (!E) return '';
+  const rows = F.daily.time.map((iso, d) => [iso, d, ensDay(E, F, d, S.lv)]).filter(r => r[2]);
+  if (!rows.length) return '';
+  const T = TH[S.lv], cl = x => x == null ? '' : x >= 60 ? 'ph' : x >= 30 ? 'pm' : 'pl';
+  const cell = x => x == null ? '<td>–</td>' : `<td><span class="pb ${cl(x)}"><i style="width:${x}%"></i></span>${x}%</td>`;
+  const snow = rows.some(r => r[2].snow);
+  const per = {}; E.models.forEach(m => { per[ENS_N[m] || m] = 1; });
+  return `<h3>Probabilità, dagli scenari dei modelli</h3>
+  <table class="prof ens stack"><thead><tr><th>Giorno</th><th>Pioggia ≥1 mm</th>${snow ? '<th>Neve ≥1 cm</th>' : ''}<th>Raffiche ≥${T.g[0]}</th>${S.lv !== 'p' ? `<th>Raffiche ≥${T.g[1]}</th><th>Massima (80% dei casi)</th>` : ''}</tr></thead><tbody>
+  ${rows.map(([iso, d, e]) => `<tr${d === S.day ? ' class="me"' : ''}><td>${dayName(iso, d)}</td>${cell(e.rain)}${snow ? cell(e.snow) : ''}${cell(e.g1)}${S.lv !== 'p' ? cell(e.g2) + `<td>${r0(e.t10)}° … ${r0(e.t90)}°</td>` : ''}</tr>`).join('')}
+  </tbody></table>
+  <p class="note">${rows[0][2].n} scenari (${Object.keys(per).join(' + ')}): ogni modello viene fatto girare decine di volte con piccole differenze, e la percentuale è la quota di scenari che prevede il fenomeno. Pioggia e neve sull'intera giornata, raffiche nelle ore di luce al suolo (in cresta possono essere più forti), soglie del livello ${LV[S.lv].n.toLowerCase()}. "Massima" è l'intervallo in cui cade la temperatura massima in 8 scenari su 10: più è largo, più la previsione è incerta.</p>`;
+}
+
 /* ---------------------------------------------------------------- scheda del punto */
 const keyOf = p => [p.lat, p.lon, p.el, S.lv === 'e' ? S.model : ''].join('|');
 async function loadDetail(p, force) {
@@ -1040,9 +1115,9 @@ async function loadDetail(p, force) {
   if (!force && D && Date.now() - D.t < 15 * 60e3) return D;
   try {
     const t0 = Date.now();
-    const [r, M] = await Promise.all([forecast([p], H_FULL, () => '&current=' + C_LIST.filter(nd).join(',') + '&minutely_15=' + M_LIST.filter(nd).join(',') + '&forecast_minutely_15=32'), compare(p).catch(() => null)]);
+    const [r, M, EN] = await Promise.all([forecast([p], H_FULL, () => '&current=' + C_LIST.filter(nd).join(',') + '&minutely_15=' + M_LIST.filter(nd).join(',') + '&forecast_minutely_15=32'), compare(p).catch(() => null), ensemble(p).catch(() => null)]);
     await new Promise(ok => setTimeout(ok, 60));
-    DET[k] = {F: r.pts[0], M, t: Date.now(), off: r.off || (OFF && OFF.t >= t0) || ageMin(r.pts[0].current && r.pts[0].current.time) > 45};
+    DET[k] = {F: r.pts[0], M, EN, t: Date.now(), off: r.off || (OFF && OFF.t >= t0) || ageMin(r.pts[0].current && r.pts[0].current.time) > 45};
   } catch (e) { DET[k] = {err: e.message, t: Date.now(), F: D && D.F}; }
   return DET[k];
 }
@@ -1085,7 +1160,7 @@ function renderSheet(loading) {
   let v0 = '';
   if (di) {
     const lab = (p.t === 'c' ? STC : ST)[di.st];
-    v0 = `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}</div>`;
+    v0 = `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`;
   }
   if (al) v0 += `<p style="margin:10px 0 0">${alertBadge(al, true)} <small style="color:var(--mute)">zona “${esc(al.zona)}”, Protezione Civile</small></p>`;
   if (p.i) v0 += `<p class="note">${esc(p.i)}</p>`;
@@ -1247,7 +1322,7 @@ function shDays(F, p) {
       <div class="dv">${di.over ? 'Luce finita' : di.win ? `Finestra <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]}` : ''}` : '<b>Nessuna finestra</b>'}<br>
       <em>${dl.sunshine_duration?.[d] != null ? n1(dl.sunshine_duration[d] / 3600) + ' h di sole · ' : ''}${dl.precipitation_sum[d] ? String(Math.round(dl.precipitation_sum[d] * 10) / 10).replace('.', ',') + ' mm' + (dl.precipitation_hours?.[d] ? ' in ' + r0(dl.precipitation_hours[d]) + ' h' : '') : 'asciutto'}${dl.wind_direction_10m_dominant?.[d] != null ? ' · vento da ' + dirTxt(dl.wind_direction_10m_dominant[d]) : ''}${S.lv !== 'p' && dl.snowfall_sum[d] && hasSnowH(F) ? ' · quota neve ' + Math.round(Math.min(...F.hourly.time.map((t, i) => t.slice(0, 10) === iso && (F.hourly.snowfall?.[i] ?? 0) > 0 ? F.hourly.snowfall_height[i] : Infinity).filter(isFinite)) / 50) * 50 + ' m' : ''}${dl.snowfall_sum[d] ? ' · neve ' + r0(dl.snowfall_sum[d]) + ' cm' : ''}${di.gmax != null ? ' · raffiche ' + r0(di.gmax) : ''}${S.lv !== 'p' && di.fzmin != null && p.t !== 'c' ? ' · 0° ' + Math.round(di.fzmin / 50) * 50 + ' m' : ''}</em></div>
       <div class="tm">${r0(dl.temperature_2m_min[d])}° / ${r0(dl.temperature_2m_max[d])}°</div></div>`;
-  }).join('')}</div><p class="note">Il colore è il semaforo della giornata per il livello ${LV[S.lv].n.toLowerCase()}. Oltre i 3 giorni le previsioni sono meno affidabili, soprattutto per i temporali.</p>${cmpHTML(DET[keyOf(p)] && DET[keyOf(p)].M, F)}`;
+  }).join('')}</div><p class="note">Il colore è il semaforo della giornata per il livello ${LV[S.lv].n.toLowerCase()}. Oltre i 3 giorni le previsioni sono meno affidabili, soprattutto per i temporali.</p>${ensHTML(DET[keyOf(p)] && DET[keyOf(p)].EN, F)}${cmpHTML(DET[keyOf(p)] && DET[keyOf(p)].M, F)}`;
 }
 function cmpHTML(M, F) {
   if (!M) return '';
@@ -1578,7 +1653,7 @@ setInterval(tick, 60e3);
   try { GROUPS = (await getJSON('punti.json')).j.gruppi; } catch (e) { $('list').innerHTML = '<div class="empty">Non riesco a leggere l\'elenco dei luoghi. Riapri l\'app con la rete attiva.</div>'; return; }
   if (!allGroups().some(g => g.id === S.tab)) S.tab = 'sib';
   getJSON('dati/allerte.json').then(r => { ALR = r.j; renderList(); if (S.all) toggleAlerts(true); }).catch(() => {});
-  getJSON('dati/stato.json').then(r => { const s = r.j; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});
+  getJSON('dati/stato.json').then(r => { const s = r.j; if (s && Array.isArray(s.ensemble) && s.ensemble.length) ENSOK = s.ensemble; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});
   if (S.base === 'str') setBase('str');
   syncPanel();
   if (S.radar) toggleRadar(true);
