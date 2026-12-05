@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c2b36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Montagna">
+<meta name="format-detection" content="telephone=no">
+<title>Taccuino di Montagna</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un compagno di cordata esperto e calmo: dice chiaro se si va, quando e con cosa
+   IDEA: lo strumento di un rifugio: carta topografica, cielo d'alta quota, il semaforo della giornata
+   PICTURE: creste grigio-azzurre con neve nella testata; la carta topografica con le cime colorate dal meteo
+   COLOUR and TYPE: ardesia e grigio roccia, un solo richiamo blu ghiaccio, semaforo verde/ambra/rosso solo per le condizioni; Archivo
+   LAYOUT: come il Taccuino di Leonida: testata con livello e giorno, schede, mappa a sinistra ed elenco a destra; su telefono impilato */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f5,#0e171d);--panel:light-dark(#ffffff,#15212a);--ink:light-dark(#1b2730,#e6ecf0);
+--mute:light-dark(#5d6b75,#92a4b0);--line:light-dark(#dce2e6,#25333d);--soft:light-dark(#e9edf0,#1c2a34);
+--acc:light-dark(#2d6a96,#74b2dd);--accs:light-dark(#e3eef6,#1b3346);--alba:var(--acc);
+--ok:light-dark(#2a7d4f,#6cc994);--warn:light-dark(#9a6b06,#e2b14f);--bad:light-dark(#b23b32,#f07a70);
+--okb:#3a8f5f;--warnb:#d19a2c;--badb:#c4483f;--hero:#1c2b36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body.tv{font-size:19px}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}h1{font-weight:800}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:21px}h3{font-size:17px}
+button,input,select{font-family:inherit;font-size:16px}
+:where(button,a,label,summary,.leaflet-marker-icon){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--alba);outline-offset:2px}
+.ico{width:1em;height:1em;flex:none;vertical-align:-.15em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#f5b638"/><g stroke="#f5b638" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 32 32"><path d="M20.5 5.5a11 11 0 1 0 6 18.6A9 9 0 0 1 20.5 5.5z" fill="#c9d4f2"/></symbol>
+  <symbol id="i-cl" viewBox="0 0 32 32"><path d="M9 25h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.4 14.6 5.3 5.3 0 0 0 9 25z" fill="#a9b6c4" stroke="#7d8b99" stroke-width="1.2"/></symbol>
+  <symbol id="i-pcloud" viewBox="0 0 32 32"><use href="#i-sun" x="-6" y="-6" width="26" height="26"/><path d="M11 27h13a5 5 0 0 0 .5-10A6.8 6.8 0 0 0 11.4 18.4 4.4 4.4 0 0 0 11 27z" fill="#c3ccd6" stroke="#8795a3" stroke-width="1.1"/></symbol>
+  <symbol id="i-ncloud" viewBox="0 0 32 32"><use href="#i-moon" x="-5" y="-6" width="24" height="24"/><path d="M11 27h13a5 5 0 0 0 .5-10A6.8 6.8 0 0 0 11.4 18.4 4.4 4.4 0 0 0 11 27z" fill="#a9b6c4" stroke="#7d8b99" stroke-width="1.1"/></symbol>
+  <symbol id="i-fog" viewBox="0 0 32 32"><use href="#i-cl" y="-5"/><g stroke="#8d9aa8" stroke-width="2.2" stroke-linecap="round"><path d="M6 24h20M9 28h15"/></g></symbol>
+  <symbol id="i-drz" viewBox="0 0 32 32"><use href="#i-cl" y="-5"/><g fill="#3f8ee8"><circle cx="11" cy="25" r="1.4"/><circle cx="17" cy="27" r="1.4"/><circle cx="22" cy="24.5" r="1.4"/></g></symbol>
+  <symbol id="i-rain" viewBox="0 0 32 32"><use href="#i-cl" y="-5"/><g stroke="#3f8ee8" stroke-width="2.2" stroke-linecap="round"><path d="M11 23l-1.5 5M16.5 23l-1.5 5M22 23l-1.5 5"/></g></symbol>
+  <symbol id="i-snow" viewBox="0 0 32 32"><use href="#i-cl" y="-5"/><g stroke="#7fb2e6" stroke-width="1.8" stroke-linecap="round"><path d="M11 22.5v6M8.4 24l5.2 3M8.4 27l5.2-3M21 22.5v6M18.4 24l5.2 3M18.4 27l5.2-3"/></g></symbol>
+  <symbol id="i-sleet" viewBox="0 0 32 32"><use href="#i-cl" y="-5"/><g stroke="#3f8ee8" stroke-width="2.2" stroke-linecap="round"><path d="M11 23l-1.5 5"/></g><g stroke="#7fb2e6" stroke-width="1.8" stroke-linecap="round"><path d="M20 22.5v6M17.4 24l5.2 3M17.4 27l5.2-3"/></g></symbol>
+  <symbol id="i-storm" viewBox="0 0 32 32"><path d="M9 21h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.4 10.6 5.3 5.3 0 0 0 9 21z" fill="#7e8b99" stroke="#5f6c79" stroke-width="1.2"/><path d="M17 19l-4 6h4l-2 5 6-8h-4l2-3z" fill="#f5b638"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 3l6 15-6-4-6 4z" fill="currentColor"/></symbol>
+  <symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#2d6a96"/><path d="M8 44 23 21l6 9 9-14 18 28z" fill="#f2f6f8"/><path d="M23 21l-4.2 6.4 3.6-1.6 2.6 2.4 1.7-2.4zM38 16l-5.6 8.6 4-1.8 2.6 2.6 3.2-2.8z" fill="#9cc4e0"/><path d="M8 50.5c6-2.6 11 2.6 17 0s11-2.6 17 0 9 1.4 14-.4" fill="none" stroke="#9cc4e0" stroke-width="2.6" stroke-linecap="round"/><path d="M14 56.5c5-2 9 2 14 0s9-2 14 0" fill="none" stroke="#9cc4e0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="ridge" viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 80V58l30-14 22 8 34-30 18 12 26-18 30 22 20-6 26 16 30-20 24 14 22-6 18 10v34z" fill="currentColor"/></symbol>
+ </defs>
+</svg>
+
+<style>
+.hero{position:relative;z-index:20;background:var(--hero);color:#fff}
+.hero .art{overflow:hidden}
+.hero .art{position:absolute;inset:0 0 0 auto;height:100%;width:min(64%,820px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+.hero .in{position:relative;padding:clamp(22px,4vw,46px) max(4vw,16px);max-width:1400px;margin:0 auto}
+.hero p.lead{max-width:48ch;color:#d7e2ec;margin:12px 0 0}
+.brand{display:flex;align-items:center;gap:14px;font:800 clamp(40px,6vw,62px)/.86 "Barlow Condensed",Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#f2f6f8}
+.brand svg{width:clamp(58px,8vw,78px);height:clamp(58px,8vw,78px);flex:none;filter:drop-shadow(0 2px 8px #0005)}
+.brand small{display:block;font:600 clamp(15px,2vw,19px)/1.2 "Barlow Condensed",Archivo,sans-serif;letter-spacing:.16em;color:#9cc4e0;margin-bottom:3px}
+.ctrl{display:grid;gap:12px;margin-top:20px;max-width:680px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>b{min-width:7.5em;font-size:15px}
+.seg button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff0d;color:#e6ecf0;font-weight:600;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#e6ecf0;border-color:#e6ecf0;color:#1c2b36;font-weight:700}
+.days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.days::-webkit-scrollbar{display:none}.days button{flex:none}
+.help{font-size:14px;color:#c9d6e2;margin:0}
+.srch{position:relative;flex:1 1 260px;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){.hero .art{width:100%;opacity:.55;-webkit-mask-image:linear-gradient(180deg,transparent 35%,#000 85%);mask-image:linear-gradient(180deg,transparent 35%,#000 85%)}.hero .srch input{flex:1 1 100%}.hero .gps{flex:1 1 100%;justify-content:center}.hero p,.help{text-shadow:0 1px 3px #000}}
+.srch input{flex:1;min-height:46px;border-radius:999px;border:1px solid #ffffff40;background:#0b141acc;color:#fff;padding:0 18px}
+.srch input::placeholder{color:#b4c3d0}
+.gps{min-height:46px;border-radius:999px;border:1px solid #ffffff40;background:#ffffff14;color:#e6ecf0;font-weight:700;padding:0 16px;cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.res{position:absolute;z-index:60;left:0;right:0;top:52px;background:var(--panel);color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #0006;overflow:hidden}
+.res[hidden]{display:none}
+.res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:10px 14px;cursor:pointer;min-height:48px}
+.res button:hover,.res button:focus-visible{background:var(--soft)}
+.res small{color:var(--mute);display:block;font-size:13px}
+.res .rh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;border-bottom:1px solid var(--line);font-size:14px}.res .rh button{width:44px;min-height:44px;border:0;background:none;color:inherit;font-size:18px;text-align:center;padding:0}
+.res{max-height:min(60vh,420px);overflow:auto}
+.res p{margin:0;padding:12px 14px;color:var(--mute);font-size:14px}
+</style>
+<header class="hero">
+  <svg class="art" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2b36"/><stop offset=".6" stop-color="#3a5568"/><stop offset="1" stop-color="#8fa9ba"/></linearGradient>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f97a8"/><stop offset="1" stop-color="#5d7587"/></linearGradient>
+      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e5566"/><stop offset="1" stop-color="#2a3d4b"/></linearGradient>
+      <radialGradient id="sunglow"><stop offset="0" stop-color="#eef3f6" stop-opacity=".55"/><stop offset="1" stop-color="#eef3f6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="800" height="420" fill="url(#sky)"/>
+    <circle cx="560" cy="300" r="150" fill="url(#sunglow)"/>
+    <circle cx="560" cy="300" r="26" fill="#eef3f6" opacity=".55"/>
+    <path d="M0 330l70-40 50 18 70-52 40 20 60-34 50 30 40-12 70 40 60-30 50 22 70-46 60 36 60-16 50 24v130H0z" fill="url(#far)" opacity=".85"/>
+    <path d="M0 360l90-30 60 10 80-70 30 14 50-40 30-18 40 26 30-6 60 46 50-12 40 22 70-58 40 24 50-10 80 52v110H0z" fill="url(#mid)"/>
+    <path d="M300 244l30-18 40 26 30-6 28 22-26-8-22 8-30-14-24 10-26-2zM618 270l42-34 30 18-20 2-22 12z" fill="#eef3fb" opacity=".85"/>
+    <path d="M0 395l120-26 90 12 110-30 90 22 120-34 90 18 100-20 80 24v60H0z" fill="#1c2b36"/>
+  </svg>
+  <div class="in">
+    <h1 class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span><small>Taccuino di</small>Montagna</span></h1>
+    <p class="lead">Il meteo d'Italia pensato per chi cammina, con i Sibillini in primo piano: per ogni cima ti dice se si va, la finestra migliore e cosa mettere nello zaino, in base alla tua esperienza.</p>
+    <div class="ctrl">
+      <div class="row seg" role="group" aria-label="Livello di esperienza"><b>Il tuo livello</b><span id="lvl" class="row"></span></div>
+      <p class="help" id="lvlhelp"></p>
+      <div class="row seg" role="group" aria-label="Giorno"><b>Giorno</b><span id="days" class="row days"></span></div>
+      <div class="row"><div class="srch">
+        <input type="search" id="q" placeholder="Cerca una cima, un rifugio, un paese…" aria-label="Cerca un luogo in Italia" autocomplete="off">
+        <button class="gps" id="gps" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Vicino a me</button>
+        <div class="res" id="res" hidden></div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:16px max(4vw,16px) 0;max-width:1400px;margin:0 auto}
+.tab{position:relative;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;padding:0;color:var(--ink);text-align:start;background:var(--panel)}
+.tab svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;color:var(--soft)}
+.tab span{position:absolute;z-index:1;left:12px;top:10px;right:8px;font:700 clamp(15px,1.8vw,17px)/1.15 Archivo,sans-serif}
+.tab span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:2px}
+.tab small{display:block;font:500 13px Archivo,sans-serif;margin-top:3px;color:var(--mute)}
+.tab[aria-pressed=true]{border-color:var(--acc);background:var(--accs);box-shadow:inset 0 0 0 1px var(--acc)}
+.tab[aria-pressed=true] svg{color:color-mix(in srgb,var(--acc) 18%,transparent)}
+@media(max-width:900px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tab{height:66px}}
+.upd{max-width:1400px;margin:10px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.upd button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.upd .off{color:var(--warn);font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--okb);margin-right:6px;vertical-align:1px}
+.dot.busy{background:var(--warnb);animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}
+</style>
+<nav class="tabs" id="tabs" aria-label="Zone"></nav>
+<div class="upd" id="upd" role="status" aria-live="polite"></div>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.mapcol{position:sticky;top:12px}
+.mapwrap{position:relative}
+.mapbox{height:calc(100vh - 150px);min-height:420px;border-radius:16px;border:1px solid var(--line);background:#dfe6dc;z-index:0}
+.mapwrap.fs{position:fixed;inset:0;z-index:40}.mapwrap.fs .mapbox{height:100vh;height:100dvh;border-radius:0;border:0}
+.mtop{position:absolute;left:10px;top:10px;right:60px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;border:0;background:#ffffffee;color:#17222d;font:700 13.5px Archivo,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:#17222d;color:#fff}
+.zoomc{position:absolute;right:10px;top:10px;z-index:5;display:grid;gap:6px}
+.zoomc button{width:42px;height:42px;border-radius:12px;border:0;background:#ffffffee;color:#17222d;font:700 22px Archivo,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer;display:grid;place-items:center}
+.zoomc svg{width:20px;height:20px}
+.chip.info{background:#17222dd9;color:#fff;font-weight:600;font-size:12.5px;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip.info:empty{display:none}
+.lpanel{position:absolute;z-index:7;left:10px;top:56px;width:min(340px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 10px 30px #0005;padding:10px 12px 12px}
+.lpanel[hidden]{display:none}
+.lph{display:flex;justify-content:space-between;align-items:center}.lph b{font:700 17px Archivo,sans-serif}
+.lpt{margin:10px 0 6px;font-size:13px;color:var(--mute);font-weight:700}
+.lpg{display:flex;flex-wrap:wrap;gap:6px}
+.lpg button{min-height:40px;border-radius:999px;border:2px solid var(--line);background:none;color:inherit;font:700 14px Archivo,sans-serif;padding:0 12px;cursor:pointer}
+.lpg button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.lpo{display:grid;grid-template-columns:1fr 1fr}.lpo button{border-radius:12px;text-align:left;padding:7px 10px;min-height:52px}.lpo small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.lgrad{display:flex;height:10px;border-radius:4px;overflow:hidden;margin:4px 0 2px;min-width:180px}.lgrad i{flex:1;margin:0!important;width:auto!important;height:auto!important;border-radius:0!important}
+.lticks{display:flex;justify-content:space-between;font-size:11px}
+.rbtn{border:0;background:#17222d;color:#fff;border-radius:999px;min-height:32px;padding:0 10px;font:700 12.5px Archivo,sans-serif;cursor:pointer;margin-left:6px}
+.warr{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);font:700 12px/1 Archivo,sans-serif;color:#17222d;text-shadow:0 0 3px #fff,0 0 3px #fff;width:max-content}
+.warr svg{width:26px;height:26px;color:var(--wc);filter:drop-shadow(0 1px 1px #0007)}
+.warr.g0{--wc:#2e9e5b}.warr.g1{--wc:#e3a21a}.warr.g2{--wc:#f07020}.warr.g3{--wc:#d6453d}
+.pin .arr{width:18px;height:18px;color:#17222d}
+@media(max-width:640px){.pin .arr{display:block!important}.lpo{grid-template-columns:1fr}}
+.mleg{position:absolute;left:10px;bottom:22px;max-height:45%;overflow:auto;z-index:5;background:#ffffffee;color:#17222d;border-radius:12px;padding:6px 10px;font-size:12.5px;box-shadow:0 2px 8px #0003;max-width:calc(100% - 20px)}
+.mleg[hidden]{display:none}
+.mleg{padding-right:34px}.mleg.min{padding:4px;background:none;box-shadow:none}.legx{position:absolute;top:2px;right:2px;width:30px;height:30px;border:0;background:none;color:#17222d;font-size:15px;cursor:pointer}
+@media(max-width:640px){.mleg{max-height:34%;font-size:12px}.leaflet-control-attribution{font-size:9.5px;line-height:1.3;max-height:2.7em;overflow:hidden}}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
+.mapnote{font-size:13.5px;color:var(--mute);margin:8px 2px 0}
+.pin{display:flex;align-items:center;gap:2px;padding:2px 7px 2px 3px;border-radius:999px;background:#fff;color:#17222d;border:3px solid var(--sc,#8795a3);box-shadow:0 2px 6px #0005;font:700 13px Archivo,sans-serif;white-space:nowrap;width:max-content;transform:translate(-50%,-50%);position:relative}
+.pin svg{width:22px;height:22px}
+.pin.c{border-color:#8795a3}.pin.s0{--sc:var(--okb)}.pin.s1{--sc:var(--warnb)}.pin.s2{--sc:var(--badb)}
+.pin.on{transform:translate(-50%,-50%) scale(1.25);z-index:3;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 50%,transparent),0 2px 8px #0006}
+.pin.tmp{border-style:dashed}
+.mk{background:none;border:0}
+@media(max-width:640px){.pin{padding:1px 6px;font-size:12px;border-width:3px;gap:0}.pin svg{display:none}.pin.on svg{display:block;width:18px;height:18px}}
+.leaflet-popup-content{font:14px/1.4 Archivo,sans-serif;margin:10px 12px}
+.pbtn{display:block;margin-top:6px;min-height:40px;width:100%;border-radius:999px;border:0;background:var(--acc);color:#fff;font:700 14px Archivo,sans-serif;cursor:pointer}
+@media(max-width:960px){main{grid-template-columns:1fr}.mapcol{position:relative;top:0}.mapbox{height:56vh;min-height:320px}}
+</style>
+<main>
+  <section class="mapcol" aria-label="Mappa">
+    <div class="mapwrap" id="mapwrap">
+      <div class="mapbox" id="lmap" aria-label="Mappa topografica interattiva"></div>
+      <div class="mtop">
+        <button class="chip" id="bLay" aria-expanded="false" aria-controls="lpanel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Livelli e dati</button>
+        <span class="chip info" id="layon"></span>
+      </div>
+      <div class="lpanel" id="lpanel" hidden>
+        <div class="lph"><b>Livelli della mappa</b><button class="ib" id="lpx" aria-label="Chiudi i livelli">✕</button></div>
+        <p class="lpt">Carta</p>
+        <div class="lpg"><button data-base="topo">Topografica</button><button data-base="str">Stradale</button></div>
+        <p class="lpt">Sopra la carta</p>
+        <div class="lpg lpo">
+          <button data-ov="trails"><b>Sentieri segnati</b><small>percorsi escursionistici ufficiali</small></button>
+          <button data-ov="quota"><b>Fasce di quota</b><small>colori per altitudine</small></button>
+          <button data-ov="slope"><b>Pendenza dei versanti</b><small>da 30°: terreno da valanga</small></button>
+          <button data-ov="wind"><b>Vento</b><small>frecce su tutta la zona</small></button>
+          <button data-ov="radar"><b>Radar pioggia</b><small>ultime 2 ore, animato</small></button>
+          <button data-ov="all"><b>Allerte</b><small>Protezione Civile</small></button>
+        </div>
+        <p class="lpt">Sui segnaposti</p>
+        <div class="lpg"><button data-pm="meteo">Meteo</button><button data-pm="vento">Vento</button><button data-pm="neve">Neve</button><button data-pm="pioggia">Pioggia</button><button data-pm="zt">Zero termico</button></div>
+      </div>
+      <div class="zoomc"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button><button id="zall" aria-label="Mostra tutta la zona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zfs" aria-label="Mappa a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div class="mleg" id="mleg" hidden></div>
+    </div>
+    <p class="mapnote">Il colore del bordo è il semaforo del giorno scelto, per il tuo livello: <b style="color:var(--ok)">verde</b> si va, <b style="color:var(--warn)">ambra</b> con prudenza, <b style="color:var(--bad)">rosso</b> meglio di no. Tocca la mappa in un punto qualsiasi per le sue previsioni.</p>
+  </section>
+
+<style>
+.stats{background:var(--panel);border-radius:14px;padding:14px 16px;border:1px solid var(--line);border-top:3px solid var(--gc,var(--acc))}
+.stats h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.stats h2 small{font:600 14px Archivo,sans-serif;color:var(--mute)}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:10px 0 6px;background:var(--soft)}
+.bar i{display:block;height:100%}
+.leg3{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.leg3 b{font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.kv div{background:var(--soft);border-radius:12px;padding:8px 10px}.kv span{display:block;font-size:12.5px;color:var(--mute)}.kv b{font-size:17px;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.tools select{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.list{display:grid;gap:10px}
+.card{background:var(--panel);border-radius:12px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--sc,var(--line));cursor:pointer}
+.card.s0{--sc:var(--okb)}.card.s1{--sc:var(--warnb)}.card.s2{--sc:var(--badb)}.card.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 40%,transparent)}
+.ch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.ch h3{font-size:17px}.ch small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.pill{flex:none;border-radius:999px;padding:4px 10px;font:700 13px Archivo,sans-serif;white-space:nowrap;color:#fff;background:var(--sc,#8795a3)}
+.pill.s0{background:var(--okb)}.pill.s1{background:var(--warnb);color:#2b1d00}.pill.s2{background:var(--badb)}
+.pill{font-weight:600}
+.win{margin:6px 0 0;font-size:14.5px}
+.mini{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;align-items:center}
+.mini span{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}.mini svg.w{width:26px;height:26px}
+.mini em{font-style:normal;color:var(--mute)}
+.why{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+.hzs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.hz{border-radius:8px;padding:2px 8px;font:700 12.5px/1.5 Archivo,sans-serif;background:var(--soft);color:var(--mute)}.hz.l1{background:light-dark(#f7ebcc,#3a2f14);color:light-dark(#6b4b00,#f0cf7f)}.hz.l2{background:light-dark(#f6dcd9,#3d1b18);color:light-dark(#8e2a22,#f5a49c)}
+.verd .hzs{margin-top:8px}
+.rel{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;border-radius:8px;padding:3px 9px;background:var(--soft);color:var(--ink)}
+.abadge{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:2px 8px;font:700 12.5px Archivo,sans-serif;color:#2b1d00}
+.al1{background:#f8f065}.al2{background:#ffa64d}.al3{background:#ff5c5c;color:#fff}
+.cact{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cact button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:700 14px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.cact button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cact .cbtn{display:inline-flex;align-items:center;min-height:40px;border-radius:999px;border:1px solid var(--line);color:inherit;font:700 14px Archivo,sans-serif;padding:0 14px;text-decoration:none}
+.cams{display:grid;gap:6px}.cam{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px}.cam span{margin-left:auto;color:var(--mute)}.cam.alt{background:none;border:2px dashed var(--line)}
+.cact .star[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.more{min-height:48px;border-radius:14px;border:2px dashed var(--line);background:none;color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
+@media(max-width:640px){.tools select{flex:1 1 0;font-size:15px}.card{padding:10px 12px}.ch h3{font-size:16px}.mini{gap:2px 10px;font-size:13.5px}.cact{margin-top:8px}.cact [data-act=map]{display:none}.cact button{min-height:40px;padding:0 12px}}
+.empty{background:var(--panel);border-radius:14px;padding:18px;color:var(--mute)}
+.empty b{color:var(--ink)}
+.skel{height:96px;border-radius:14px;background:linear-gradient(90deg,var(--panel),var(--soft),var(--panel));background-size:200% 100%;animation:sk 1.2s infinite linear}@keyframes sk{to{background-position:-200% 0}}
+</style>
+  <section aria-label="Elenco dei luoghi">
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <select id="tf" aria-label="Tipo di luogo"><option value="">Tutti i luoghi</option><option value="v">Solo vette</option><option value="r">Rifugi, valichi e laghi</option><option value="p">Paesi e basi</option></select>
+      <select id="sf" aria-label="Ordine"><option value="st">Prima i migliori</option><option value="el">Per quota</option><option value="n">Per nome</option><option value="">Come sulla cartina</option></select>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<style>
+.foot{max-width:1400px;margin:0 auto;padding:6px max(4vw,16px) 40px;color:var(--mute);font-size:14px}
+.foot details{background:var(--panel);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.foot summary{cursor:pointer;font:700 17px Archivo,sans-serif;color:var(--ink);min-height:30px}
+.foot a{color:inherit}
+.foot table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}.foot td,.foot th{text-align:left;border-bottom:1px solid var(--line);padding:6px 6px 6px 0;vertical-align:top}.foot th{color:var(--ink)}
+.sos{background:light-dark(#f6dcd9,#3d1b18);color:light-dark(#7d241d,#f5b1aa);border:1px solid light-dark(#ebbdb8,#5a2722);border-radius:14px;padding:12px 16px;margin-bottom:10px;font-size:15px}.sos b{font-size:20px}
+</style>
+<footer class="foot">
+  <div class="sos"><b>Emergenza: 112</b>, il numero unico europeo, anche per il soccorso alpino. Prima di partire lascia detto a qualcuno dove vai e quando torni: nella scheda di ogni luogo, in "Escursione", c'è il messaggio pronto.<button class="sosbtn" id="sosopen">Le mie coordinate per il 112</button></div>
+  <details><summary>Come decide il semaforo</summary>
+    <p>Per ogni ora di luce l'app confronta le previsioni del punto, alla sua quota, con soglie che cambiano col tuo livello. Sulle vette e sopra i 1700 m usa anche il vento in libera atmosfera alla stessa quota, perché sulle creste soffia più forte che a valle. La <b>finestra migliore</b> è il tratto di ore di luce più lungo senza rosso.</p>
+    <table class="stack"><thead><tr><th>Soglia (rosso)</th><th>Principiante</th><th>Medio</th><th>Esperto</th></tr></thead><tbody id="thtab"></tbody></table>
+    <p>Le segnalazioni sotto ogni luogo (vento forte, temporali, ghiaccio, nebbia…) sono il pericolo più alto previsto nelle ore di luce: ambra se richiede attenzione, rosso se da solo basta a sconsigliare l'uscita. Neve al suolo, buio e ghiaccio pesano di più per chi è alle prime armi. I temporali sono sempre rosso. Sono previsioni indicative di modelli matematici: non sostituiscono i bollettini ufficiali né il giudizio sul posto.</p>
+  </details>
+  <details><summary>Fonti dei dati</summary>
+    <p>Previsioni: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), che sceglie i modelli migliori per l'Italia, tra cui ICON-2I di ItaliaMeteo-ARPAE a 2 km, con la temperatura corretta alla quota di ogni punto. Si aggiornano da sole ogni 15 minuti.<br>
+    Allerte: <a href="https://github.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica" target="_blank" rel="noopener">Bollettino di criticità della Protezione Civile</a> (CC BY 4.0), aggiornato ogni due ore da un'automazione.<br>
+    Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a>. Carte: <a href="https://opentopomap.org/" target="_blank" rel="noopener">OpenTopoMap</a> e <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Sentieri segnati: <a href="https://hiking.waymarkedtrails.org/" target="_blank" rel="noopener">Waymarked Trails</a>. Fasce di quota e pendenze calcolate dall'app sui <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data): modello del terreno con celle di decine di metri, utile per orientarsi ma non per valutare un singolo pendio.<br>
+    Affidabilità: la previsione di ogni luogo è confrontata con ICON-2I (ItaliaMeteo), ICON (DWD), ECMWF, GFS (NOAA) e Météo-France. Ricerca dei luoghi: Open-Meteo (GeoNames).<br>
+    Neve e valanghe: consulta sempre il <a href="https://meteomont.carabinieri.it/home" target="_blank" rel="noopener">bollettino Meteomont</a> dei Carabinieri prima di un'uscita su neve.</p>
+    <p id="stato"></p>
+  </details>
+</footer>
+
+<style>
+.back{position:fixed;inset:0;z-index:50;background:#0008}.back[hidden]{display:none}
+.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0006;padding:0 0 calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet[hidden]{display:none}
+@media(min-width:961px){.sheet{left:auto;right:24px;bottom:24px;top:24px;width:500px;max-height:none;border-radius:18px}.back{background:#0004}}
+.shd{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.grab{display:none;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-4px auto 10px}
+@media(max-width:960px){.grab{display:block}.sheet{transition:transform .2s}}
+.shd .t{display:flex;gap:8px;align-items:flex-start}
+.shd h2{flex:1;font-size:clamp(20px,4vw,26px)}
+.shd small{display:block;color:var(--mute);font:600 14px Archivo,sans-serif;margin-top:4px}
+.ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 20px Archivo,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ib[aria-pressed=true]{color:var(--acc)}
+.stabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:700 14px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sb{padding:14px 16px}
+.verd{border-radius:12px;padding:12px 14px;color:var(--ink);background:var(--panel);border-left:6px solid var(--sc,#8795a3);box-shadow:0 1px 6px #0001}
+.verd.s0{--sc:var(--okb)}.verd.s1{--sc:var(--warnb)}.verd.s2{--sc:var(--badb)}
+.verd.s0>b{color:var(--ok)}.verd.s1>b{color:var(--warn)}.verd.s2>b{color:var(--bad)}
+.verd>b{font:700 20px Archivo,sans-serif;display:block}.verd p{margin:4px 0 0;font-size:15px}
+.now{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin:14px 0}
+.now svg{width:84px;height:84px;grid-row:span 2}
+.now .tt{font:700 clamp(44px,9vw,60px)/1 Archivo,sans-serif}
+.now .ds{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2 div{background:var(--panel);border-radius:12px;padding:9px 12px}.grid2 span{display:block;font-size:12.5px;color:var(--mute)}.grid2 b{font-size:17px;white-space:nowrap}
+.grid2 .wide{grid-column:span 2}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.hwrap{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;overscroll-behavior-x:contain}.hchart{display:block;color:var(--ink)}
+.hrs{display:flex;gap:6px;padding:4px 0 2px;width:max-content}
+.hc .dm{display:block;font-style:normal;font-size:11px;color:var(--mute);height:15px;white-space:nowrap}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:4px 0 0}.hleg i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:2px}.hleg i.ds{background:repeating-linear-gradient(90deg,var(--acc) 0 5px,transparent 5px 8px)}
+.hc{flex:none;width:68px;scroll-snap-align:start;background:var(--panel);border-radius:12px;padding:6px 4px 8px;text-align:center;font-size:13px;border-top:5px solid var(--sc,var(--line))}
+.hc.s0{--sc:var(--okb)}.hc.s1{--sc:var(--warnb)}.hc.s2{--sc:var(--badb)}.hc.nt{opacity:.72}
+.hc b{display:block;font-size:13px}.hc svg.w{width:34px;height:34px;display:block;margin:2px auto}
+.hc .te{font:700 16px Archivo,sans-serif}.hc .pr{color:#2f7fdc;font-weight:700}.hc .wd{display:flex;justify-content:center;align-items:center;gap:2px;white-space:nowrap}.hc .wd svg{width:13px;height:13px}
+.hc .ex{color:var(--mute);font-size:12px;margin-top:3px;border-top:1px solid var(--line);padding-top:3px}
+.hc.dsep{width:auto;padding:6px 8px;background:none;border:0;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--mute);font-weight:700}
+.dl{display:grid;gap:8px}
+.dr{display:grid;grid-template-columns:5.2em 40px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 10px;border-left:5px solid var(--sc,var(--line))}
+.dr.s0{--sc:var(--okb)}.dr.s1{--sc:var(--warnb)}.dr.s2{--sc:var(--badb)}
+.dr svg{width:38px;height:38px}.dr .dn b{display:block}.dr .dn small{color:var(--mute);font-size:12.5px}
+.dr .dv{font-size:13.5px}.dr .dv em{font-style:normal;color:var(--mute)}.dr .tm{font:700 16px Archivo,sans-serif;white-space:nowrap;text-align:right}
+.prof{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+.prof th,.prof td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.prof th:first-child,.prof td:first-child{text-align:left}
+.prof tr.me td{background:color-mix(in srgb,var(--alba) 16%,transparent);font-weight:700}
+.prof tr.zt td{color:#2f7fdc;font-weight:700;border-bottom:2px dashed #2f7fdc}
+.cmp td,.cmp th{white-space:normal}.cmp td:first-child{font-weight:700}
+.prof .cl{color:var(--mute);font-size:12.5px}
+.rng{width:100%;margin:6px 0 2px;accent-color:var(--acc);min-height:32px}
+.ck{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ck li{background:var(--panel);border-radius:12px;padding:10px 12px 10px 40px;position:relative}
+.ck li::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border-radius:5px;border:2px solid var(--mute)}
+.ck li b{display:block}.ck li span{color:var(--mute);font-size:14px}
+.ck li.w::before{border-color:var(--warnb);background:var(--warnb)}.ck li.r::before{border-color:var(--badb);background:var(--badb)}
+.lock{background:var(--panel);border-radius:14px;padding:16px;color:var(--mute)}.lock button{margin-top:8px}
+.sb h3{margin:16px 0 4px}
+.trip{display:grid;gap:8px}.trip label{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 12px;font-weight:600;font-size:15px}
+.trip label span{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:500}
+.trip input[type=number],.trip select{width:6.5em;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px;text-align:right}
+.trip .chk{justify-content:flex-start}.trip .chk input{width:22px;height:22px;accent-color:var(--acc)}
+.msg{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 12px;font:15px/1.45 Archivo,sans-serif;resize:vertical}
+.coord{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}.coord b{font-size:clamp(20px,5vw,26px);font-variant-numeric:tabular-nums;white-space:nowrap}.coord span{color:var(--mute);font-size:14px}
+.cpy{justify-self:start;margin-top:6px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:700 14px Archivo,sans-serif;padding:0 14px;cursor:pointer}
+.sosbtn{display:block;margin-top:10px;min-height:44px;border-radius:999px;border:0;background:#c4483f;color:#fff;font:700 15px Archivo,sans-serif;padding:0 18px;cursor:pointer}
+.sosd{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:center;padding:16px}.sosd[hidden]{display:none}
+.sosc{width:min(460px,100%);background:var(--bg);color:var(--ink);border-radius:18px;padding:14px 16px 18px;box-shadow:0 20px 60px #0008}
+.call{display:flex;justify-content:center;align-items:center;margin-top:12px;min-height:54px;border-radius:14px;background:#c4483f;color:#fff;font:700 18px Archivo,sans-serif;text-decoration:none}
+.mwrap{overflow-x:auto;overscroll-behavior-x:contain;color:var(--ink);padding-bottom:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.mrow{width:max-content;border-bottom:1px solid var(--line);padding-top:4px}.mrow:last-child{border-bottom:0}.mrow svg{display:block}
+.mlab{position:sticky;left:0;display:inline-block;max-width:calc(100vw - 60px);padding:2px 10px;font-size:12.5px;font-weight:600;color:var(--mute);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:0 8px 8px 0;white-space:normal}
+.lk{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:3px}.lk.dsh{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}.lk.thin{height:2px;background:currentColor;opacity:.5}
+.nowc{background:var(--accs);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:15px}.nowc small{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#17222d;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 6px 20px #0006;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<div class="back" id="back" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shn" hidden>
+  <div class="shd"><div class="grab" aria-hidden="true"></div><div class="t"><h2 id="shn"></h2><button class="ib" id="shs" aria-label="Salva nei miei punti" aria-pressed="false">★</button><button class="ib" id="shx" aria-label="Chiudi">✕</button></div>
+    <small id="shm"></small>
+    <div class="stabs" role="tablist" id="stabs"></div></div>
+  <div class="sb" id="shb"></div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sosd" id="sosd" role="dialog" aria-modal="true" aria-labelledby="sost" hidden><div class="sosc"><div class="lph"><b id="sost">Le mie coordinate</b><button class="ib" id="sosx" aria-label="Chiudi">✕</button></div><div id="sosb"></div></div></div>
+<style>
+/* Telefono: barra in basso comoda col pollice, come nell'Atlante del Cinema */
+.tabbar{display:none}
+@media(max-width:640px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#14202a 97%,transparent);border-top:1px solid #ffffff1f;box-shadow:0 -10px 30px #0006}
+  .tabbar button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:0;border-radius:12px;background:none;color:#c9d6e2;font:700 11px Archivo,sans-serif;cursor:pointer;min-height:52px}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button[aria-current=true]{background:#74b2dd26;color:#9cc9ea}
+  body.sheet-open .tabbar,body.fsmap .tabbar{display:none}
+  .foot{padding-bottom:110px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<nav class="tabbar" id="tabbar" aria-label="Sezioni">
+  <button data-go="zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l6-11 4 6 3-4 7 9z"/></svg>Zone</button>
+  <button data-go="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Mappa</button>
+  <button data-go="elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>Elenco</button>
+  <button data-go="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</button>
+  <button data-go="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Vicino</button>
+</nav>
+
+
+<script src="lib/leaflet.js"></script>
+<script>
+{
+'use strict';
+/* ---------------------------------------------------------------- costanti */
+const API = 'https://api.open-meteo.com/v1/forecast';
+const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
+const RADAR = 'https://api.rainviewer.com/public/weather-maps.json';
+const TZ = 'Europe/Rome';
+const LEV = ['850', '800', '700', '600'];
+// Variabili per l'elenco (tanti punti insieme) e per la scheda (un punto, tutto).
+let H_LIST = ['temperature_2m', 'apparent_temperature', 'precipitation', 'precipitation_probability', 'snowfall', 'weather_code', 'visibility', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'freezing_level_height', 'cape', 'is_day', 'snow_depth',
+  ...LEV.flatMap(l => ['wind_speed_' + l + 'hPa', 'geopotential_height_' + l + 'hPa'])];
+let H_FULL = [...H_LIST, 'relative_humidity_2m', 'dew_point_2m', 'cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'uv_index', 'pressure_msl', 'sunshine_duration', 'snowfall_height', 'lightning_potential', 'lifted_index',
+  ...['900', ...LEV, '500'].flatMap(l => ['temperature_' + l + 'hPa', 'relative_humidity_' + l + 'hPa', 'wind_direction_' + l + 'hPa']), 'wind_speed_900hPa', 'geopotential_height_900hPa', 'wind_speed_500hPa', 'geopotential_height_500hPa'];
+let D_LIST = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'snowfall_sum', 'precipitation_probability_max', 'wind_gusts_10m_max', 'sunrise', 'sunset', 'uv_index_max', 'sunshine_duration', 'precipitation_hours', 'wind_direction_10m_dominant', 'apparent_temperature_min'];
+// Ogni 15 minuti (dove il modello non li ha, Open-Meteo li ricava dalle ore)
+let M_LIST = ['precipitation', 'snowfall', 'temperature_2m', 'wind_gusts_10m', 'weather_code'];
+const nd = x => !dropped.has(x);
+let C_LIST = ['temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation', 'is_day', 'cloud_cover'];
+const LV = {
+  p: {n: 'Principiante', h: "Soglie prudenti, consigli in parole semplici e cosa mettere nello zaino. Il buio e la neve al suolo sono sempre rosso."},
+  m: {n: 'Medio', h: "In più: vento in quota, zero termico, ora per ora e profilo dell'atmosfera."},
+  e: {n: 'Esperto', h: "Soglie meno prudenti e tutti i dati: instabilità (CAPE), visibilità, base delle nubi stimata, quota neve e scelta del modello."}
+};
+// Soglie [ambra, rosso]
+const TH = {
+  p: {g: [30, 45], at: [0, -8], pr: [0.3, 1.5], pp: 60, cape: [300, 800], vis: [4000, 1500], hot: [29, 33]},
+  m: {g: [45, 65], at: [-6, -14], pr: [0.8, 3], pp: 80, cape: [500, 1200], vis: [1500, 600], hot: [31, 35]},
+  e: {g: [60, 85], at: [-14, -24], pr: [1.5, 5], pp: 101, cape: [800, 1600], vis: [600, 200], hot: [33, 37]}
+};
+const WHY = {vento: 'raffiche forti', freddo: 'freddo percepito intenso', pioggia: 'pioggia', neve: 'nevicate', prob: 'pioggia probabile', temporale: 'temporali',
+  instab: 'aria instabile, possibili temporali', nebbia: 'nebbia o nubi basse', suolo: 'neve al suolo', gelo: 'sotto lo zero termico: ghiaccio possibile', caldo: 'caldo', buio: 'buio'};
+const ST = {0: 'Via libera', 1: 'Con prudenza', 2: 'Meglio di no', '-1': 'Senza dati'};
+const STC = {0: 'Via libera', 1: 'Variabile', 2: 'Brutto tempo', '-1': 'Senza dati'};
+const TYP = {v: 'vetta', r: 'rifugio / valico', p: 'paese', c: 'città'};
+const FSICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const MIE = {id: 'mie', nome: 'I miei punti', sotto: 'Salvati e cercati', c: '#8a6378', punti: []};
+
+/* ---------------------------------------------------------------- stato */
+const S = Object.assign({v: 1, lv: 'm', tab: 'sib', day: 0, base: 'topo', radar: false, all: false, trails: false, quota: false, slope: false, wind: false, pm: 'meteo', fav: [], plan: {}, model: '', tf: '', sf: 'st'}, load());
+function load() { try { return JSON.parse(localStorage.getItem('montagna1')) || {}; } catch (e) { return {}; } }
+function save() { try { localStorage.setItem('montagna1', JSON.stringify(S)); } catch (e) {} }
+let SHOWALL = false, trailsLayer = null, quotaLayer = null, slopeLayer = null, windLayer = null, radarFrames = [], radarIdx = 0, radarPlay = null, GROUPS = [], ALR = null, map, markers = [], radarLayer = null, alrLayer = null, tmpMarker = null, sel = null, shTab = 'now';
+const FC = {};      // previsioni per gruppo: {t, off, pts:[dati]}
+const DET = {};     // previsioni dettagliate per punto
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const r0 = x => x == null || isNaN(x) ? '–' : Math.round(x);
+const pad = n => String(n).padStart(2, '0');
+const romeParts = (d = new Date()) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(d).map(p => [p.type, p.value]));
+const nowKey = () => { const p = romeParts(); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
+const nowMin = () => { const p = romeParts(); return +p.hour * 60 + +p.minute; };
+const hhmm = t => t ? t.slice(11, 16) : '–';
+// minuti passati da un orario di Open-Meteo (ora italiana)
+const ageMin = t => { if (!t) return 0; const p = romeParts(); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10), +t.slice(11, 13), +t.slice(14, 16))) / 60e3; };
+const hOf = t => +t.slice(11, 13) + +t.slice(14, 16) / 60;
+const DOW = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+const dayName = (iso, i) => i === 0 ? 'Oggi' : i === 1 ? 'Domani' : DOW[new Date(iso + 'T12:00:00Z').getUTCDay()].replace(/^./, c => c.toUpperCase());
+const dayShort = iso => { const d = new Date(iso + 'T12:00:00Z'); return DOW[d.getUTCDay()].slice(0, 3) + ' ' + d.getUTCDate(); };
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove('on'), 2600); }
+function todayISO() { const p = romeParts(); return `${p.year}-${p.month}-${p.day}`; }
+function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+/* ---------------------------------------------------------------- meteo: simboli */
+function wx(c, day = 1) {
+  if (c == null) return ['i-cl', 'Dati non disponibili'];
+  const T = {0: 'Sereno', 1: 'Poco nuvoloso', 2: 'Parzialmente nuvoloso', 3: 'Coperto', 45: 'Nebbia', 48: 'Nebbia con brina', 51: 'Pioviggine debole', 53: 'Pioviggine', 55: 'Pioviggine fitta', 56: 'Pioviggine gelata', 57: 'Pioviggine gelata',
+    61: 'Pioggia debole', 63: 'Pioggia', 65: 'Pioggia forte', 66: 'Pioggia gelata', 67: 'Pioggia gelata forte', 71: 'Neve debole', 73: 'Neve', 75: 'Neve forte', 77: 'Granelli di neve', 80: 'Rovesci deboli', 81: 'Rovesci', 82: 'Rovesci violenti',
+    85: 'Rovesci di neve', 86: 'Forti rovesci di neve', 95: 'Temporale', 96: 'Temporale con grandine', 99: 'Temporale con grandine forte'};
+  const i = c === 0 ? (day ? 'i-sun' : 'i-moon') : c <= 2 ? (day ? 'i-pcloud' : 'i-ncloud') : c === 3 ? 'i-cl' : c <= 48 ? 'i-fog' : c <= 55 ? 'i-drz' : c <= 57 ? 'i-sleet' : c <= 65 ? 'i-rain' : c <= 67 ? 'i-sleet' : c <= 77 ? 'i-snow' : c <= 82 ? 'i-rain' : c <= 86 ? 'i-snow' : 'i-storm';
+  return [i, T[c] || 'Tempo variabile'];
+}
+const ico = (c, day, cls = 'w') => { const [i, t] = wx(c, day); return `<svg class="${cls}" role="img" aria-label="${t}"><use href="#${i}"/></svg>`; };
+const dirTxt = d => d == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(d / 45) % 8];
+const arrow = d => d == null ? '' : `<svg class="ico" style="transform:rotate(${(d + 180) % 360}deg)" aria-label="da ${dirTxt(d)}"><use href="#i-arrow"/></svg>`;
+
+/* ---------------------------------------------------------------- meteo: logica escursionista */
+const v = (h, k, i) => { const a = h[k]; return a ? a[i] : null; };
+// Vento in libera atmosfera alla quota del punto, dai livelli di pressione.
+function freeWind(h, i, E) {
+  const pts = LEV.concat(['900', '500']).map(l => [v(h, 'geopotential_height_' + l + 'hPa', i), v(h, 'wind_speed_' + l + 'hPa', i)]).filter(p => p[0] != null && p[1] != null).sort((a, b) => a[0] - b[0]);
+  if (!pts.length || E < pts[0][0]) return null;
+  for (let k = 1; k < pts.length; k++) if (E <= pts[k][0]) { const [h0, w0] = pts[k - 1], [h1, w1] = pts[k]; return w0 + (w1 - w0) * (E - h0) / (h1 - h0); }
+  return pts[pts.length - 1][1];
+}
+const exposed = (pt, E) => pt.t === 'v' || (pt.t !== 'c' && pt.t !== 'p' && E >= 1700);
+function hikeWind(h, i, pt, E) {
+  const w = v(h, 'wind_speed_10m', i), g = v(h, 'wind_gusts_10m', i);
+  if (!exposed(pt, E)) return {w, g, q: false};
+  const f = freeWind(h, i, E);
+  if (f == null) return {w, g, q: false};
+  return {w: Math.max(w ?? 0, f * 0.9), g: Math.max(g ?? 0, f * 1.3), q: f * 1.3 > (g ?? 0)};
+}
+// Semaforo di un'ora: c = 0 verde, 1 ambra, 2 rosso, -1 senza dati
+function hour(h, i, pt, E, lv) {
+  const T = TH[lv], why = {}, t = v(h, 'temperature_2m', i);
+  if (t == null) return {c: -1, why: []};
+  let c = 0;
+  const add = (k, l) => { if (l > (why[k] || 0)) why[k] = l; if (l > c) c = l; };
+  const info = k => { if (!why[k]) why[k] = 0.5; };
+  const city = pt.t === 'c';
+  const {g} = hikeWind(h, i, pt, E);
+  if (g != null) { if (g >= T.g[1]) add('vento', 2); else if (g >= T.g[0]) add('vento', 1); }
+  const at = v(h, 'apparent_temperature', i);
+  if (at != null) { if (at <= T.at[1]) add('freddo', 2); else if (at <= T.at[0]) add('freddo', 1); }
+  const pr = v(h, 'precipitation', i) ?? 0, sn = v(h, 'snowfall', i) ?? 0, k = sn > 0 || t <= 0.5 ? 'neve' : 'pioggia';
+  if (pr >= T.pr[1]) add(k, 2); else if (pr >= T.pr[0]) add(k, 1);
+  const pp = v(h, 'precipitation_probability', i);
+  if (pp != null && pp >= T.pp && pr < T.pr[0]) add('prob', 1);
+  const wc = v(h, 'weather_code', i), cape = v(h, 'cape', i);
+  if (wc >= 95 || (v(h, 'lightning_potential', i) ?? 0) >= 1) add('temporale', 2);
+  else if (cape != null && pp != null) { if (cape >= T.cape[1] && pp >= 30) add('instab', 2); else if (cape >= T.cape[0] && pp >= 20) add('instab', 1); }
+  const vis = v(h, 'visibility', i);
+  if (vis != null) { if (vis < T.vis[1]) add('nebbia', city ? 1 : 2); else if (vis < T.vis[0]) add('nebbia', 1); }
+  if (t >= T.hot[1]) add('caldo', 2); else if (t >= T.hot[0]) add('caldo', 1);
+  if (!city) {
+    const sd = v(h, 'snow_depth', i), fz = v(h, 'freezing_level_height', i);
+    if (sd != null && sd >= 0.05) { if (lv === 'p') add('suolo', 2); else if (lv === 'm') add('suolo', 1); else info('suolo'); }
+    else if (fz != null && fz < E && t <= 1) { if (lv === 'p') add('gelo', 1); else info('gelo'); }
+    if (v(h, 'is_day', i) === 0) { if (lv === 'p') add('buio', 2); else if (lv === 'm') add('buio', 1); else info('buio'); }
+  }
+  return {c, why: Object.entries(why).sort((a, b) => b[1] - a[1]).map(e => e[0]), lv: why};
+}
+// Giornata: ore di luce (da adesso, se è oggi), finestra migliore, motivi principali.
+function dayInfo(F, d, pt, lv) {
+  const h = F.hourly, dl = F.daily, E = F.elevation;
+  const iso = dl.time[d], sr = dl.sunrise?.[d], ss = dl.sunset?.[d];
+  if (!iso) return null;
+  const a = sr ? Math.ceil(hOf(sr) - 0.25) : 8, b = ss ? Math.floor(hOf(ss) + 0.25) - 1 : 17;
+  const first = pt.t === 'c' ? 8 : a, last = pt.t === 'c' ? 21 : b;
+  const nk = nowKey(), hrs = [];
+  for (let i = 0; i < h.time.length; i++) {
+    const t = h.time[i];
+    if (t.slice(0, 10) !== iso) continue;
+    const hh = +t.slice(11, 13);
+    if (hh < first || hh > last) continue;
+    if (d === 0 && t < nk) continue;
+    hrs.push({i, hh, ...hour(h, i, pt, E, lv)});
+  }
+  const di = {iso, hrs, sr, ss, over: d === 0 && !hrs.length};
+  const data = hrs.filter(x => x.c >= 0);
+  if (!data.length) { di.st = -1; return di; }
+  // finestra: tratto più lungo senza rosso, a parità con meno ambra
+  let best = null, cur = null;
+  for (const x of data) {
+    if (x.c === 2) { cur = null; continue; }
+    if (!cur || x.hh !== cur.e + 1) cur = {s: x.hh, e: x.hh, o: 0};
+    else cur.e = x.hh;
+    if (x.c === 1) cur.o++;
+    const len = cur.e - cur.s + 1, bl = best ? best.e - best.s + 1 : 0;
+    if (!best || len > bl || (len === bl && cur.o < best.o)) best = {...cur};
+  }
+  di.win = best;
+  if (best) { const nx = data.find(x => x.hh > best.e && x.c === 2); if (nx) di.after = {hh: nx.hh, k: nx.why[0]}; }
+  const len = best ? best.e - best.s + 1 : 0;
+  const need = d === 0 ? Math.min(5, data.length) : 5;
+  di.st = len >= need && best.o <= 1 && len >= 2 ? 0 : len >= Math.min(3, need) ? 1 : 2;
+  const cnt = {};
+  for (const x of data) x.why.forEach((k, j) => { cnt[k] = (cnt[k] || 0) + (x.c === 2 ? 3 : x.c === 1 ? 2 : 1) * (j === 0 ? 2 : 1); });
+  di.why = Object.entries(cnt).sort((p, q) => q[1] - p[1]).map(e => e[0]).filter(k => k !== 'buio' || di.st === 2).slice(0, 3);
+  // valori della giornata (nelle ore di luce)
+  let gmax = null, fzmin = null, q = false;
+  for (const x of data) {
+    const hw = hikeWind(h, x.i, pt, E); if (hw.g != null && (gmax == null || hw.g > gmax)) { gmax = hw.g; q = hw.q; di.gdir = v(h, 'wind_direction_10m', x.i); }
+    const fz = v(h, 'freezing_level_height', x.i); if (fz != null && (fzmin == null || fz < fzmin)) fzmin = fz;
+  }
+  const snowNow = Math.max(0, ...data.map(x => v(h, 'snow_depth', x.i) ?? 0));
+  Object.assign(di, {gmax, q, fzmin, snow: snowNow, wc: dl.weather_code?.[d], tmax: dl.temperature_2m_max?.[d], tmin: dl.temperature_2m_min?.[d], prs: dl.precipitation_sum?.[d], sns: dl.snowfall_sum?.[d], ppm: dl.precipitation_probability_max?.[d], uv: dl.uv_index_max?.[d]});
+  return di;
+}
+// Segnalazioni della giornata (ore di luce): il livello più alto di ogni pericolo.
+const HZ = {vento: 'Vento forte', temporale: 'Temporali', instab: 'Temporali possibili', pioggia: 'Pioggia', neve: 'Nevicate', prob: 'Pioggia probabile', nebbia: 'Nebbia',
+  suolo: 'Neve al suolo', gelo: 'Ghiaccio possibile', freddo: 'Freddo intenso', caldo: 'Caldo', buio: 'Buio'};
+function hazards(di) {
+  if (!di || !di.hrs) return [];
+  const m = {};
+  for (const x of di.hrs) for (const [k, l] of Object.entries(x.lv || {})) if (k !== 'buio' && l > (m[k] || 0)) m[k] = l;
+  if (m.temporale) delete m.instab;
+  return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, l]) => ({k, l, t: k === 'vento' && di.gmax != null ? `${HZ[k]} ${r0(di.gmax)} km/h` : k === 'suolo' && di.snow ? `${HZ[k]} ${r0(di.snow * 100)} cm` : HZ[k]}));
+}
+const hzHTML = (di, max = 4) => { const h = hazards(di).filter(x => x.l >= 1 || S.lv === 'e'); return h.length ? `<div class="hzs">${h.slice(0, max).map(x => `<span class="hz l${Math.floor(x.l)}">${x.l >= 2 ? '⚠ ' : ''}${esc(x.t)}</span>`).join('')}</div>` : ''; };
+const winTxt = di => di.over ? 'Per oggi la luce è finita: guarda domani.' : di.win ? `Finestra migliore <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]} dalle ${di.after.hh}` : ''}` : 'Nessuna finestra buona con la luce';
+const whyTxt = arr => arr && arr.length ? arr.map(k => WHY[k]).join(', ').replace(/^./, c => c.toUpperCase()) : '';
+
+/* ---------------------------------------------------------------- allerte (Protezione Civile) */
+function inRing(lat, lon, r) {
+  let ins = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [yi, xi] = r[i], [yj, xj] = r[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+function alertFor(lat, lon, d) {
+  if (!ALR) return null;
+  const iso = addDays(todayISO(), d), key = iso === ALR.oggi ? 'a' : iso === ALR.domani ? 'b' : null;
+  if (!key) return null;
+  for (const z of ALR.zone) {
+    let ins = false;
+    for (const r of z.g) if (inRing(lat, lon, r)) ins = !ins;
+    if (ins) { const l = z[key]; if (!l || !Math.max(...l)) return null; return {zona: z.n, lv: Math.max(...l), l}; }
+  }
+  return null;
+}
+function alertBadge(a, long) {
+  if (!a || !a.lv) return '';
+  const col = ['', 'gialla', 'arancione', 'rossa'][a.lv];
+  const per = ['idrogeologico', 'idraulico', 'temporali'].filter((k, j) => a.l[j + 1] === a.lv);
+  return `<span class="abadge al${a.lv}">⚠ Allerta ${col}${long ? ' per ' + (per.join(', ') || 'maltempo') : ''}</span>`;
+}
+
+/* ---------------------------------------------------------------- rete */
+let dropped = new Set(), OFF = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tipo === 'offline') OFF = {t: Date.now(), saved: e.data.saved}; });
+if ('serviceWorker' in navigator && navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+async function getJSON(url) {
+  // Versione in un solo file (da aprire sul computer): i dati dell'app sono già dentro la pagina.
+  if (window.EMBED && window.EMBED[url]) return {j: window.EMBED[url], off: false, saved: null};
+  const res = await fetch(url);
+  const off = res.headers.get('X-Montagna-Offline') === '1';
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j || j.error) { const e = new Error((j && j.reason) || ('HTTP ' + res.status)); e.reason = j && j.reason; e.status = res.status; throw e; }
+  return {j, off, saved: res.headers.get('X-Montagna-Saved')};
+}
+function fcURL(pts, hourly, withEl, extra = '') {
+  const q = ['latitude=' + pts.map(p => p.lat).join(','), 'longitude=' + pts.map(p => p.lon).join(','),
+    'hourly=' + hourly.filter(x => !dropped.has(x)).join(','), 'daily=' + D_LIST.filter(x => !dropped.has(x)).join(','), 'timezone=' + encodeURIComponent(TZ), 'forecast_days=7'];
+  if (withEl) q.push('elevation=' + pts.map(p => p.el).join(','));
+  if (S.model && S.lv === 'e') q.push('models=' + S.model);
+  return API + '?' + q.join('&') + extra;
+}
+// Se Open-Meteo rifiuta una variabile (nome cambiato), la toglie e riprova: l'app non si blocca.
+async function forecast(pts, hourly, extra) {
+  for (let tent = 0; tent < 6; tent++) {
+    try {
+      const withEl = pts.filter(p => p.el != null), noEl = pts.filter(p => p.el == null);
+      const ex = typeof extra === 'function' ? extra() : (extra || '');
+      const parts = await Promise.all([withEl.length ? getJSON(fcURL(withEl, hourly, true, ex)) : null, noEl.length ? getJSON(fcURL(noEl, hourly, false, ex)) : null]);
+      const arr = x => !x ? [] : Array.isArray(x.j) ? x.j : [x.j];
+      const A = arr(parts[0]), B = arr(parts[1]); let ia = 0, ib = 0;
+      return {pts: pts.map(p => p.el != null ? A[ia++] : B[ib++]), off: parts.some(x => x && x.off), saved: parts.map(x => x && x.saved).find(Boolean)};
+    } catch (e) {
+      const m = e.reason && e.reason.match(/invalid String value (\S+)/);
+      if (m && !dropped.has(m[1])) { dropped.add(m[1]); console.warn('Variabile non accettata, la tolgo:', m[1]); continue; }
+      throw e;
+    }
+  }
+  throw new Error('troppi tentativi');
+}
+
+/* ---------------------------------------------------------------- testata */
+function renderTop() {
+  $('lvl').innerHTML = Object.entries(LV).map(([k, x]) => `<button data-lv="${k}" aria-pressed="${S.lv === k}">${x.n}</button>`).join('');
+  $('lvlhelp').textContent = LV[S.lv].h;
+  const t = todayISO();
+  $('days').innerHTML = Array.from({length: 7}, (_, i) => `<button data-day="${i}" aria-pressed="${S.day === i}">${i < 2 ? dayName(addDays(t, i), i) : dayShort(addDays(t, i)).replace(/^./, c => c.toUpperCase())}</button>`).join('');
+  $('thtab').innerHTML = [['Raffiche (km/h)', x => x.g[1]], ['Freddo percepito (°C)', x => x.at[1]], ['Pioggia (mm/ora)', x => x.pr[1]], ['Instabilità CAPE (J/kg)', x => x.cape[1]], ['Visibilità (m)', x => x.vis[1]], ['Caldo (°C)', x => x.hot[1]]]
+    .map(([n, f]) => `<tr><td>${n}</td>${['p', 'm', 'e'].map(k => `<td>${String(f(TH[k])).replace('.', ',')}</td>`).join('')}</tr>`).join('');
+}
+const allGroups = () => [...GROUPS, {...MIE, punti: S.fav}];
+const group = id => allGroups().find(g => g.id === id) || GROUPS[0];
+function renderTabs() {
+  $('tabs').innerHTML = allGroups().map(g => {
+    const F = FC[g.id];
+    let sub = g.sotto;
+    if (F && F.pts && g.id !== 'ita') { const n = g.punti.filter((p, i) => F.pts[i] && (dayInfo(F.pts[i], S.day, p, S.lv) || {}).st === 0).length; sub = `${n} di ${g.punti.length} via libera`; }
+    else if (g.id === 'mie') sub = g.punti.length ? `${g.punti.length} salvati` : 'Cerca o tocca la mappa';
+    return `<button class="tab" data-tab="${g.id}" style="--c:${g.c}" aria-pressed="${S.tab === g.id}"><svg aria-hidden="true"><use href="#ridge"/></svg><span>${esc(g.nome)}<small>${esc(sub)}</small></span></button>`;
+  }).join('');
+}
+function renderUpd(msg) {
+  const F = FC[S.tab];
+  let h;
+  if (msg) h = `<span><i class="dot busy"></i>${msg}</span>`;
+  else if (F && F.t) {
+    const tt = new Date(F.t).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit', timeZone: TZ});
+    h = F.off ? `<span class="off">Senza rete: mostro le previsioni salvate${F.saved ? ' (' + dayName(F.saved.slice(0, 10), Math.round((Date.parse(F.saved.slice(0, 10)) - Date.parse(todayISO())) / 864e5)).toLowerCase() + ' alle ' + hhmm(F.saved) + ')' : ''}. Riprovo da solo.</span>` : `<span><i class="dot"></i>Aggiornato alle ${tt}, si rinnova da solo ogni 15 minuti</span>`;
+  } else if (F && F.err) h = `<span class="off">Non riesco a scaricare le previsioni (${esc(F.err)})</span>`;
+  else h = '';
+  const mod = S.lv === 'e' ? `<label>Modello <select id="model"><option value="">Automatico (consigliato)</option><option value="italia_meteo_arpae_icon_2i"${S.model ? ' selected' : ''}>ICON-2I Italia, 2 km (2 giorni e mezzo)</option></select></label>` : '';
+  $('upd').innerHTML = `${h}<button id="refresh">Aggiorna ora</button>${mod}`;
+}
+
+/* ---------------------------------------------------------------- elenco */
+function areaStats(g, F) {
+  const res = g.punti.map((p, i) => F && F.pts[i] ? dayInfo(F.pts[i], S.day, p, S.lv) : null);
+  const n = [0, 0, 0]; res.forEach(r => { if (r && r.st >= 0) n[r.st]++; });
+  const tot = n[0] + n[1] + n[2];
+  const vv = g.punti.map((p, i) => [p, res[i]]).filter(([p, r]) => r && p.t === 'v');
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  const fz = avg(vv.map(([, r]) => r.fzmin).filter(x => x != null)), gw = avg(vv.map(([, r]) => r.gmax).filter(x => x != null));
+  const sn = vv.filter(([, r]) => r.snow >= 0.05).length;
+  const iso = addDays(todayISO(), S.day);
+  const city = g.id === 'ita';
+  const lab = city ? STC : ST;
+  let h = `<h2>${esc(g.nome)} <small>${dayName(iso, S.day)} · livello ${LV[S.lv].n.toLowerCase()}</small></h2>`;
+  if (!g.punti.length) return h + `<p class="why">Qui compaiono i luoghi che salvi con la stella. Cerca una cima o un paese in alto, oppure tocca la mappa in un punto qualsiasi.</p>`;
+  if (!tot) return h + `<p class="why">${F && F.err ? 'Previsioni non disponibili.' : 'Carico le previsioni…'}</p>`;
+  h += `<div class="bar" role="img" aria-label="${n[0]} ${lab[0]}, ${n[1]} ${lab[1]}, ${n[2]} ${lab[2]}">${n.map((x, k) => x ? `<i style="width:${x / tot * 100}%;background:var(--${['okb', 'warnb', 'badb'][k]})"></i>` : '').join('')}</div>`;
+  h += `<div class="leg3">${n.map((x, k) => `<span><b>${x}</b> ${lab[k].toLowerCase()}</span>`).join('')}</div>`;
+  if (!city && vv.length) {
+    h += `<div class="kv">${S.lv !== 'p' && fz != null ? `<div><span>Zero termico (medio)</span><b>${Math.round(fz / 50) * 50} m</b></div>` : ''}${gw != null ? `<div><span>Raffiche sulle vette</span><b>${r0(gw)} km/h</b></div>` : ''}<div><span>Vette con neve</span><b>${sn} di ${vv.length}</b></div></div>`;
+  }
+  return h;
+}
+function cardHTML(p, i, F, g) {
+  const di = F ? dayInfo(F, S.day, p, S.lv) : null;
+  const E = F ? F.elevation : p.el;
+  const st = di ? di.st : -1, city = p.t === 'c';
+  const al = alertFor(p.lat, p.lon, S.day);
+  let body = '';
+  if (!F) body = `<p class="why">${FC[g.id] && FC[g.id].err ? 'Previsioni non disponibili' : 'Carico…'}</p>`;
+  else if (di) {
+    body = `<p class="win">${winTxt(di)}</p>${hzHTML(di)}
+    <div class="mini"><span>${ico(di.wc, 1)} <b>${r0(di.tmin)}° / ${r0(di.tmax)}°</b></span>
+    ${di.gmax != null ? `<span><em>${di.q ? 'Raffiche in quota' : 'Raffiche'}</em> <b>${r0(di.gmax)} km/h</b></span>` : ''}
+    ${!city && S.lv !== 'p' && di.fzmin != null ? `<span><em>Zero termico</em> <b>${Math.round(di.fzmin / 50) * 50} m</b></span>` : ''}
+    ${di.prs ? `<span><em>Pioggia</em> <b>${String(Math.round(di.prs * 10) / 10).replace('.', ',')} mm</b></span>` : ''}
+    ${!city && di.snow >= 0.01 && di.snow < 0.05 ? `<span><em>Neve al suolo</em> <b>${r0(di.snow * 100)} cm</b></span>` : ''}
+    ${al ? alertBadge(al) : ''}</div>`;
+  }
+  const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
+  return `<article class="card s${st}${sel && sel.lat === p.lat && sel.lon === p.lon ? ' on' : ''}" data-i="${i}">
+    <div class="ch"><div><h3>${esc(p.n)}</h3><small>${esc(p.a || TYP[p.t])} · ${E != null ? r0(E) + ' m' : ''}${p.t !== 'c' ? ' · ' + TYP[p.t] : ''}</small></div><span class="pill s${st}">${(city ? STC : ST)[st]}</span></div>
+    ${body}
+    <div class="cact"><button class="pri" data-act="open">Previsioni</button>${p.cam ? `<a class="cbtn" href="${esc(safeUrl(p.cam[0].u))}" target="_blank" rel="noopener">Webcam ↗</a>` : ''}<button data-act="map">Sulla mappa</button><button class="star" data-act="fav" aria-pressed="${fav}">${fav ? '★ Salvato' : '☆ Salva'}</button></div></article>`;
+}
+function renderList() {
+  const g = group(S.tab), F = FC[g.id];
+  $('stats').style.setProperty('--gc', g.c);
+  $('stats').innerHTML = areaStats(g, F);
+  let idx = g.punti.map((p, i) => i).filter(i => !S.tf || g.punti[i].t === S.tf || (S.tf === 'p' && g.punti[i].t === 'c'));
+  const sti = i => { const d = F && F.pts[i] ? dayInfo(F.pts[i], S.day, g.punti[i], S.lv) : null; return d && d.st >= 0 ? d.st * 100 - (d.win ? d.win.e - d.win.s : 0) : 999; };
+  if (S.sf === 'st') idx.sort((a, b) => sti(a) - sti(b));
+  else if (S.sf === 'el') idx.sort((a, b) => ((F && F.pts[b] ? F.pts[b].elevation : g.punti[b].el) || 0) - ((F && F.pts[a] ? F.pts[a].elevation : g.punti[a].el) || 0));
+  else if (S.sf === 'n') idx.sort((a, b) => g.punti[a].n.localeCompare(g.punti[b].n, 'it'));
+  $('list').innerHTML = !g.punti.length ? `<div class="empty"><b>Nessun punto salvato.</b><br>Usa la ricerca in alto, il pulsante <b>Vicino a me</b>, oppure tocca la mappa e scegli <b>Previsioni qui</b>. Poi tocca ☆ Salva.</div>`
+    : !F && !(FC[g.id] && FC[g.id].err) ? Array.from({length: Math.min(4, g.punti.length)}, () => '<div class="skel"></div>').join('')
+    : (idx.length ? (SHOWALL || idx.length <= 7 ? idx : idx.slice(0, 6)).map(i => cardHTML(g.punti[i], i, F && F.pts[i], g)).join('')
+      + (idx.length > 7 ? `<button class="more" id="more" aria-expanded="${SHOWALL}">${SHOWALL ? 'Mostra solo i primi 6' : `Mostra tutti i ${idx.length} luoghi`}</button>` : '')
+      : '<div class="empty">Nessun luogo di questo tipo in questa zona.</div>');
+}
+
+/* ---------------------------------------------------------------- mappa */
+function initMap() {
+  map = L.map('lmap', {zoomControl: false, worldCopyJump: false, minZoom: 5, maxBounds: [[33, 2], [50, 22]]}).setView([42.88, 13.24], 11);
+  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {subdomains: 'abc', maxZoom: 17, attribution: 'Carta © <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA), dati © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  const str = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  map._bases = {topo, str};
+  (S.base === 'str' ? str : topo).addTo(map);
+  map.on('moveend', () => { clearTimeout(windT2); windT2 = setTimeout(() => windGrid(), 600); if (S.slope) legend(); });
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> · Meteo <a href="https://open-meteo.com/">Open-Meteo</a>');
+  map.on('click', e => {
+    const {lat, lng} = e.latlng;
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat.toFixed(4).replace('.', ',')}, ${lng.toFixed(4).replace('.', ',')}</b><button class="pbtn" data-lat="${lat.toFixed(4)}" data-lon="${lng.toFixed(4)}">Previsioni qui</button>`).openOn(map);
+  });
+  // I popup di Leaflet fermano i clic verso la pagina: il pulsante si collega quando il popup si apre.
+  map.on('popupopen', ev => {
+    const b = ev.popup.getElement().querySelector('.pbtn'); if (!b) return;
+    b.addEventListener('click', () => {
+      map.closePopup();
+      openPoint({n: 'Punto sulla mappa', t: 'r', lat: +b.dataset.lat, lon: +b.dataset.lon, el: null, a: `${b.dataset.lat.replace('.', ',')}, ${b.dataset.lon.replace('.', ',')}`, tmp: 1});
+    });
+  });
+}
+function setBase(b) {
+  S.base = b; save();
+  const B = map._bases; map.removeLayer(B.topo); map.removeLayer(B.str); B[b].addTo(map); B[b].bringToBack();
+  syncPanel();
+}
+function pinBody(m, di, t) {
+  if (!di) return '<b>·</b>';
+  const n = x => String(x).replace('.', ',');
+  if (m === 'vento') return `${di.gdir != null ? `<svg class="arr" style="transform:rotate(${(di.gdir + 180) % 360}deg)"><use href="#i-arrow"/></svg>` : ''}<b>${r0(di.gmax)}</b>`;
+  if (m === 'neve') return `<b>${di.snow >= 0.01 ? r0(di.snow * 100) + ' cm' : '0'}${di.sns >= 1 ? ' +' + r0(di.sns) : ''}</b>`;
+  if (m === 'pioggia') return `<b>${di.prs ? n(Math.round(di.prs * 10) / 10) + ' mm' : '0'}</b>`;
+  if (m === 'zt') return `<b>${di.fzmin != null ? n((Math.round(di.fzmin / 100) / 10).toFixed(1)) + ' km' : '–'}</b>`;
+  return `${ico(di.wc, 1, '')}<b>${t != null ? r0(t) + '°' : '·'}</b>`;
+}
+function renderPins(fit) {
+  markers.forEach(m => map.removeLayer(m)); markers = [];
+  const g = group(S.tab), F = FC[g.id];
+  g.punti.forEach((p, i) => {
+    const D = F && F.pts[i], di = D ? dayInfo(D, S.day, p, S.lv) : null;
+    const t = di ? (S.day === 0 && D.current ? D.current.temperature_2m : di.tmax) : null;
+    const on = sel && sel.lat === p.lat && sel.lon === p.lon;
+    const html = `<div class="pin ${p.t === 'c' ? 'c ' : ''}s${di ? di.st : -1}${on ? ' on' : ''}">${pinBody(S.pm, di, t)}</div>`;
+    const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mk', html, iconSize: [0, 0]}), title: p.n, keyboard: true, riseOnHover: true, zIndexOffset: on ? 1000 : p.t === 'v' ? 100 : 0})
+      .addTo(map).bindTooltip(esc(p.n) + (D ? ' · ' + r0(D.elevation) + ' m' : ''), {direction: 'top', offset: [0, -14]});
+    m.on('click', ev => { L.DomEvent.stopPropagation(ev); openPoint(p, i); });
+    markers.push(m);
+  });
+  if (fit && g.punti.length) map.fitBounds(L.latLngBounds(g.punti.map(p => [p.lat, p.lon])).pad(g.punti.length === 1 ? 2 : 0.12), {maxZoom: 12});
+}
+async function toggleRadar(on) {
+  S.radar = on; save();
+  clearInterval(radarPlay); radarPlay = null;
+  radarFrames.forEach(f => map.removeLayer(f.l)); radarFrames = [];
+  if (on) {
+    try {
+      const {j} = await getJSON(RADAR);
+      const past = (j.radar && j.radar.past) || [];
+      if (!past.length) throw new Error('nessun fotogramma');
+      radarFrames = past.map(fr => ({t: fr.time, l: L.tileLayer(j.host + fr.path + '/256/{z}/{x}/{y}/2/1_1.png', {opacity: 0, maxNativeZoom: 7, maxZoom: 19, zIndex: 5, attribution: 'Radar: <a href="https://www.rainviewer.com/">Weather data by RainViewer</a>'}).addTo(map)}));
+      showFrame(radarFrames.length - 1);
+    } catch (e) { toast('Radar non disponibile in questo momento'); S.radar = false; }
+  }
+  syncPanel(); legend();
+}
+function showFrame(k) {
+  if (!radarFrames.length) return;
+  radarIdx = (k + radarFrames.length) % radarFrames.length;
+  radarFrames.forEach((f, i) => f.l.setOpacity(i === radarIdx ? 0.72 : 0));
+  const el = $('rtime'); if (el) el.textContent = tHM(radarFrames[radarIdx].t);
+}
+const tHM = t => new Date(t * 1000).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit', timeZone: TZ});
+function toggleAlerts(on) {
+  S.all = on; save();
+  if (alrLayer) { map.removeLayer(alrLayer); alrLayer = null; }
+  if (on && ALR) {
+    const iso = addDays(todayISO(), S.day), key = iso === ALR.oggi ? 'a' : iso === ALR.domani ? 'b' : null;
+    alrLayer = L.layerGroup();
+    if (key) for (const z of ALR.zone) {
+      const l = z[key] ? Math.max(...z[key]) : 0; if (!l) continue;
+      L.polygon(z.g, {color: '#5a4300', weight: 1, fillColor: ['', '#f8f065', '#ffa64d', '#ff5c5c'][l], fillOpacity: 0.45, interactive: true}).bindTooltip(esc(z.n) + ': allerta ' + ['', 'gialla', 'arancione', 'rossa'][l]).addTo(alrLayer);
+    }
+    alrLayer.addTo(map);
+  }
+  syncPanel(); legend();
+}
+function legend() {
+  const parts = [];
+  if (S.radar && radarFrames.length) parts.push(`<b>Radar</b> <span id="rtime">${tHM(radarFrames[radarIdx].t)}</span><button class="rbtn" id="rplay">${radarPlay ? '❚❚ Pausa' : '▶ Ultime 2 ore'}</button>`);
+  if (S.quota) parts.push(`<b>Fasce di quota</b><div class="lgrad">${QB.map(q => `<i style="background:rgb(${q[1]})"></i>`).join('')}</div><div class="lticks">${QB.map(q => `<span>${q[0] ? q[0] / 1000 + 'k' : '0'}</span>`).join('')}</div>`);
+  if (S.slope) parts.push(`<b>Pendenza</b>${SB.map(q => `<i style="background:rgb(${q[1]})"></i>${q[0]}°`).join('')}${map.getZoom() < 10 ? '<br>Ingrandisci per vederla' : ''}`);
+  if (S.wind) parts.push(`<b>Vento</b> km/h, raffiche: <i style="background:#2e9e5b"></i>&lt;30<i style="background:#e3a21a"></i>30–50<i style="background:#f07020"></i>50–70<i style="background:#d6453d"></i>70+${S.day ? ' (alle 13)' : ' (adesso)'}`);
+  if (S.all) {
+    if (!ALR) parts.push('Allerte non disponibili');
+    else {
+      const iso = addDays(todayISO(), S.day), key = iso === ALR.oggi ? 'a' : iso === ALR.domani ? 'b' : null;
+      if (!key) parts.push('Le allerte coprono solo oggi e domani');
+      else { const n = ALR.zone.filter(z => z[key] && Math.max(...z[key]) > 0).length; parts.push(n ? `<b>Allerte</b> <i style="background:#f8f065"></i>gialla<i style="background:#ffa64d"></i>arancione<i style="background:#ff5c5c"></i>rossa` : 'Nessuna allerta della Protezione Civile per ' + (key === 'a' ? 'oggi' : 'domani')); }
+    }
+  }
+  $('mleg').hidden = !parts.length;
+  $('mleg').innerHTML = legend.min ? '<button class="rbtn" id="legopen" style="margin:0">Legenda</button>' : `<button class="legx" id="legx" aria-label="Chiudi la legenda">✕</button>${parts.join('<br>')}`;
+  $('mleg').classList.toggle('min', !!legend.min);
+}
+/* ---------------------------------------------------------------- livelli della mappa */
+const PMN = {meteo: 'Meteo', vento: 'Raffiche (km/h)', neve: 'Neve al suolo', pioggia: 'Pioggia del giorno', zt: 'Zero termico'};
+function syncPanel() {
+  document.querySelectorAll('#lpanel [data-base]').forEach(b => b.setAttribute('aria-pressed', S.base === b.dataset.base));
+  document.querySelectorAll('#lpanel [data-ov]').forEach(b => b.setAttribute('aria-pressed', !!S[b.dataset.ov]));
+  document.querySelectorAll('#lpanel [data-pm]').forEach(b => b.setAttribute('aria-pressed', S.pm === b.dataset.pm));
+  const on = [['trails', 'Sentieri'], ['quota', 'Quote'], ['slope', 'Pendenze'], ['wind', 'Vento'], ['radar', 'Radar'], ['all', 'Allerte']].filter(([k]) => S[k]).map(x => x[1]);
+  if (S.pm !== 'meteo') on.unshift('Segnaposti: ' + PMN[S.pm].toLowerCase());
+  $('layon').textContent = on.join(' · ');
+}
+function toggleTrails(on) {
+  S.trails = on; save();
+  if (trailsLayer) { map.removeLayer(trailsLayer); trailsLayer = null; }
+  if (on) trailsLayer = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png', {maxZoom: 19, maxNativeZoom: 18, opacity: 0.9, zIndex: 6, attribution: 'Sentieri © <a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a> (CC BY-SA)'}).addTo(map);
+  syncPanel(); legend();
+}
+// Rilievo calcolato qui dai tasselli di quota (formato Terrarium, AWS Open Data): fasce di quota o pendenza.
+const QB = [[0, [70, 140, 80]], [500, [120, 170, 90]], [1000, [190, 200, 110]], [1500, [220, 180, 100]], [2000, [180, 120, 70]], [2500, [150, 140, 135]], [3000, [245, 245, 250]]];
+const SB = [[30, [245, 225, 60]], [35, [245, 150, 40]], [40, [225, 55, 40]], [45, [150, 60, 190]]];
+const Terrain = L.GridLayer.extend({
+  createTile(c, done) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const x = cv.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0);
+        const d = x.getImageData(0, 0, 256, 256), a = d.data, E = new Float32Array(65536);
+        for (let i = 0; i < 65536; i++) E[i] = a[i * 4] * 256 + a[i * 4 + 1] + a[i * 4 + 2] / 256 - 32768;
+        if (this.options.mode === 'quota') {
+          for (let i = 0; i < 65536; i++) {
+            const e = E[i]; let k = 0; while (k < QB.length - 1 && e >= QB[k + 1][0]) k++;
+            const col = QB[k][1]; a[i * 4] = col[0]; a[i * 4 + 1] = col[1]; a[i * 4 + 2] = col[2]; a[i * 4 + 3] = e < 1 ? 0 : 255;
+          }
+        } else {
+          const n = 2 ** c.z, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + 0.5) / n)));
+          const px = 40075016.686 * Math.cos(lat) / (256 * n);
+          for (let r = 0; r < 256; r++) for (let q = 0; q < 256; q++) {
+            const i = r * 256 + q, l = r * 256 + Math.max(0, q - 1), rr = r * 256 + Math.min(255, q + 1), u = Math.max(0, r - 1) * 256 + q, dd = Math.min(255, r + 1) * 256 + q;
+            const gx = (E[rr] - E[l]) / ((rr - l) * px || px), gy = (E[dd] - E[u]) / (((dd - u) / 256) * px || px);
+            const deg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI;
+            let col = null; for (const [t, cc] of SB) if (deg >= t) col = cc;
+            if (col) { a[i * 4] = col[0]; a[i * 4 + 1] = col[1]; a[i * 4 + 2] = col[2]; a[i * 4 + 3] = 255; } else a[i * 4 + 3] = 0;
+          }
+        }
+        x.putImageData(d, 0, 0);
+      } catch (e) { /* tassello non leggibile: resta vuoto */ }
+      done(null, cv);
+    };
+    img.onerror = () => done(null, cv);
+    img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${c.z}/${c.x}/${c.y}.png`;
+    return cv;
+  }
+});
+function toggleTerrain(kind, on) {
+  S[kind] = on; save();
+  const cur = kind === 'quota' ? quotaLayer : slopeLayer;
+  if (cur) map.removeLayer(cur);
+  let ly = null;
+  if (on) ly = new Terrain({mode: kind, maxNativeZoom: 13, maxZoom: 19, minZoom: kind === 'slope' ? 10 : 5, opacity: kind === 'quota' ? 0.45 : 0.6, zIndex: kind === 'quota' ? 3 : 4, attribution: 'Rilievo: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, AWS Open Data)'}).addTo(map);
+  if (kind === 'quota') quotaLayer = ly; else slopeLayer = ly;
+  syncPanel(); legend();
+}
+// Vento su tutta la zona inquadrata: una griglia di punti, un'unica richiesta.
+let windKey = '', windT = 0, windData = null, windT2 = 0;
+async function windGrid(force) {
+  if (!S.wind) return;
+  const b = map.getBounds(), cols = innerWidth < 640 ? 4 : 6, rows = innerWidth < 640 ? 5 : 6, pts = [];
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) pts.push([+(b.getSouth() + (r + 0.5) * (b.getNorth() - b.getSouth()) / rows).toFixed(3), +(b.getWest() + (q + 0.5) * (b.getEast() - b.getWest()) / cols).toFixed(3)]);
+  const key = pts.map(p => p.join(',')).join(';');
+  if (!force && key === windKey && windData && Date.now() - windT < 15 * 60e3) return drawWind();
+  try {
+    const url = `${API}?latitude=${pts.map(p => p[0]).join(',')}&longitude=${pts.map(p => p[1]).join(',')}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=${encodeURIComponent(TZ)}&forecast_days=7`;
+    const {j} = await getJSON(url);
+    windData = (Array.isArray(j) ? j : [j]).map((d, i) => ({p: pts[i], d})); windKey = key; windT = Date.now();
+  } catch (e) { toast('Vento sulla mappa non disponibile ora'); return; }
+  drawWind();
+}
+function drawWind() {
+  if (windLayer) map.removeLayer(windLayer);
+  windLayer = L.layerGroup();
+  if (!S.wind || !windData) return;
+  const iso = addDays(todayISO(), S.day);
+  for (const {p, d} of windData) {
+    let w, g, dir;
+    if (S.day === 0 && d.current) ({wind_speed_10m: w, wind_gusts_10m: g, wind_direction_10m: dir} = d.current);
+    else { const i = d.hourly.time.indexOf(iso + 'T13:00'); if (i < 0) continue; w = d.hourly.wind_speed_10m[i]; g = d.hourly.wind_gusts_10m[i]; dir = d.hourly.wind_direction_10m[i]; }
+    if (w == null) continue;
+    const cl = g < 30 ? 0 : g < 50 ? 1 : g < 70 ? 2 : 3;
+    L.marker(p, {interactive: false, keyboard: false, icon: L.divIcon({className: 'mk', iconSize: [0, 0], html: `<div class="warr g${cl}"><svg style="transform:rotate(${(dir + 180) % 360}deg)"><use href="#i-arrow"/></svg>${r0(w)}<small>raff. ${r0(g)}</small></div>`})}).addTo(windLayer);
+  }
+  windLayer.addTo(map);
+}
+function toggleWind(on) {
+  S.wind = on; save();
+  if (windLayer) { map.removeLayer(windLayer); windLayer = null; }
+  if (on) windGrid(); syncPanel(); legend();
+}
+/* ---------------------------------------------------------------- caricamento */
+async function loadGroup(id, force) {
+  const g = group(id);
+  if (!g.punti.length) { FC[id] = {pts: [], t: Date.now()}; return; }
+  const F = FC[id];
+  if (!force && F && F.pts && Date.now() - F.t < 15 * 60e3 && F.n === g.punti.length) return;
+  if (id === S.tab) renderUpd('Scarico le previsioni…');
+  try {
+    const t0 = Date.now();
+    const r = await forecast(g.punti, H_LIST, () => '&current=' + C_LIST.filter(nd).join(','));
+    await new Promise(ok => setTimeout(ok, 60));
+    const ct = r.pts[0] && r.pts[0].current && r.pts[0].current.time, old = ageMin(ct) > 45;
+    const off = r.off || (OFF && OFF.t >= t0) || old;
+    FC[id] = {pts: r.pts, t: Date.now(), off, saved: off ? (ct || null) : null, n: g.punti.length};
+  } catch (e) {
+    FC[id] = Object.assign(F || {}, {err: navigator.onLine === false ? 'sei senza rete' : e.message, t: F ? F.t : 0});
+  }
+}
+async function show(fit) {
+  renderTabs(); renderList(); renderPins(fit); renderUpd();
+  await loadGroup(S.tab);
+  renderTabs(); renderList(); renderPins(false); renderUpd();
+}
+async function refreshAll(force) {
+  await loadGroup(S.tab, force);
+  renderTabs(); renderList(); renderPins(false); renderUpd();
+  if (sel && !$('sheet').hidden) { await loadDetail(sel, force); renderSheet(); }
+}
+
+/* ---------------------------------------------------------------- affidabilità: confronto tra modelli */
+let MODELS = [['italia_meteo_arpae_icon_2i', 'ICON-2I Italia, 2 km'], ['icon_seamless', 'ICON, Germania (DWD)'], ['ecmwf_ifs025', 'ECMWF, europeo'], ['gfs_seamless', 'GFS, Stati Uniti (NOAA)'], ['meteofrance_seamless', 'Météo-France']];
+const MV = ['temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'wind_gusts_10m_max'];
+async function compare(p) {
+  let ms = MODELS.slice();
+  for (let t = 0; t < 6 && ms.length; t++) {
+    const url = `${API}?latitude=${p.lat}&longitude=${p.lon}${p.el != null ? '&elevation=' + p.el : ''}&daily=${MV.join(',')}&models=${ms.map(m => m[0]).join(',')}&timezone=${encodeURIComponent(TZ)}&forecast_days=7`;
+    try {
+      const {j} = await getJSON(url);
+      const d = j.daily || {};
+      const out = ms.map(([id, n]) => ({id, n, ...Object.fromEntries(MV.map(v => [v, d[v + '_' + id] || (ms.length === 1 ? d[v] : null)]))})).filter(m => m.temperature_2m_max);
+      return out.length ? out : null;
+    } catch (e) {
+      const m = e.reason && e.reason.match(/invalid String value (\S+)/);
+      if (m) { ms = ms.filter(x => x[0] !== m[1]); MODELS = MODELS.filter(x => x[0] !== m[1]); continue; }
+      return null;
+    }
+  }
+  return null;
+}
+function agree(M, d) {
+  if (!M) return null;
+  const ok = M.filter(m => m.temperature_2m_max[d] != null);
+  if (ok.length < 2) return null;
+  const sp = v => { const a = ok.map(m => m[v][d]).filter(x => x != null); return a.length ? [Math.min(...a), Math.max(...a)] : [0, 0]; };
+  const [t0, t1] = sp('temperature_2m_max'), [p0, p1] = sp('precipitation_sum'), [g0, g1] = sp('wind_gusts_10m_max');
+  const wet = ok.filter(m => (m.precipitation_sum[d] ?? 0) >= 1).length;
+  const split = wet > 0 && wet < ok.length && (p1 - p0) >= 4;
+  let lv = (t1 - t0) <= 3 && !split && (g1 - g0) <= 20 ? 0 : (t1 - t0) > 6 || (split && p0 < 0.5 && p1 >= 8) || (g1 - g0) > 35 ? 2 : 1;
+  if (d >= 4 && lv === 0) lv = 1;
+  const why = [];
+  if ((t1 - t0) > 3) why.push(`temperature tra ${r0(t0)}° e ${r0(t1)}°`);
+  if (split) why.push(`${wet} modelli su ${ok.length} danno pioggia`);
+  if ((g1 - g0) > 20) why.push(`raffiche tra ${r0(g0)} e ${r0(g1)} km/h`);
+  return {lv, n: ok.length, txt: ['alta', 'media', 'bassa'][lv], why: why.join(', ')};
+}
+const relHTML = (M, d) => { const a = agree(M, d); return a ? `<span class="rel">Affidabilità ${a.txt}: ${a.lv === 0 ? `${a.n} modelli d'accordo` : esc(a.why || 'i modelli divergono')}</span>` : ''; };
+
+/* ---------------------------------------------------------------- webcam */
+// Le pagine delle webcam si aprono fuori dall'app: nessuna chiave e nessuna immagine presa senza permesso.
+const windyCams = p => `https://www.windy.com/?${(+p.lat).toFixed(3)},${(+p.lon).toFixed(3)},11,p:cams`;
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '#';
+function camHTML(p) {
+  const L = (p.cam || []).map(c => `<a class="cam" href="${esc(safeUrl(c.u))}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>${esc(c.n)}<span>↗</span></a>`).join('');
+  return `<h3>Webcam</h3><div class="cams">${L}<a class="cam alt" href="${windyCams(p)}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg>Webcam vicine su Windy<span>↗</span></a></div>
+  <p class="note">${L ? 'Le immagini dal vivo sono sulle pagine dei gestori e si aprono nel browser. ' : ''}"Webcam vicine" apre la mappa delle webcam di Windy centrata su questo punto. Guarda sempre l'ora dell'immagine: alcune si aggiornano di rado.</p>`;
+}
+
+/* ---------------------------------------------------------------- scheda del punto */
+const keyOf = p => [p.lat, p.lon, p.el, S.lv === 'e' ? S.model : ''].join('|');
+async function loadDetail(p, force) {
+  const k = keyOf(p), D = DET[k];
+  if (!force && D && Date.now() - D.t < 15 * 60e3) return D;
+  try {
+    const t0 = Date.now();
+    const [r, M] = await Promise.all([forecast([p], H_FULL, () => '&current=' + C_LIST.filter(nd).join(',') + '&minutely_15=' + M_LIST.filter(nd).join(',') + '&forecast_minutely_15=32'), compare(p).catch(() => null)]);
+    await new Promise(ok => setTimeout(ok, 60));
+    DET[k] = {F: r.pts[0], M, t: Date.now(), off: r.off || (OFF && OFF.t >= t0) || ageMin(r.pts[0].current && r.pts[0].current.time) > 45};
+  } catch (e) { DET[k] = {err: e.message, t: Date.now(), F: D && D.F}; }
+  return DET[k];
+}
+async function openPoint(p, i) {
+  sel = p; shTab = S.lv === 'p' ? 'tips' : 'now';
+  if (p.tmp) {
+    if (tmpMarker) map.removeLayer(tmpMarker);
+    tmpMarker = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mk', html: '<div class="pin tmp on"><b>&nbsp;Qui&nbsp;</b></div>', iconSize: [0, 0]})}).addTo(map);
+  }
+  $('back').hidden = false; $('sheet').hidden = false; document.body.classList.add('sheet-open');
+  if (location.hash !== '#scheda') history.pushState(null, '', '#scheda');
+  renderList(); renderPins(false);
+  if (map.getZoom() < 9) map.setView([p.lat, p.lon], 11); else map.panTo([p.lat, p.lon]);
+  renderSheet(true);
+  await loadDetail(p);
+  if (sel === p) renderSheet();
+  $('shx').focus({preventScroll: true});
+}
+function closeSheet(fromPop) {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = true; $('back').hidden = true; document.body.classList.remove('sheet-open');
+  if (tmpMarker) { map.removeLayer(tmpMarker); tmpMarker = null; }
+  sel = null; renderList(); renderPins(false);
+  if (!fromPop && location.hash === '#scheda') history.back();
+}
+function renderSheet(loading) {
+  const p = sel; if (!p) return;
+  const D = DET[keyOf(p)], F = D && D.F;
+  const E = F ? F.elevation : p.el;
+  $('shn').textContent = p.n;
+  $('shm').innerHTML = `${esc(p.a || '')}${E != null ? ' · ' + r0(E) + ' m' : ''} · ${TYP[p.t]}${D && D.off ? ' · <span style="color:var(--warn)">dati salvati, senza rete</span>' : ''}`;
+  const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
+  $('shs').setAttribute('aria-pressed', fav); $('shs').textContent = fav ? '★' : '☆';
+  const tabs = [['now', 'Adesso'], ['hrs', 'Ora per ora'], ['meteo', 'Meteogramma'], ['days', '7 giorni'], ['prof', 'In quota'], ['trip', 'Escursione'], ['tips', 'Consigli']].filter(t => p.t !== 'c' || (t[0] !== 'prof' && t[0] !== 'trip'));
+  $('stabs').innerHTML = tabs.map(([k, n]) => `<button role="tab" data-st="${k}" aria-selected="${shTab === k}">${n}</button>`).join('');
+  if (!F) { $('shb').innerHTML = D && D.err ? `<div class="empty">Non riesco a scaricare le previsioni (${esc(D.err)}). <button class="pbtn" id="retry">Riprova</button></div>` : '<div class="skel"></div><div class="skel" style="margin-top:10px"></div>'; return; }
+  const di = dayInfo(F, S.day, p, S.lv);
+  const al = alertFor(p.lat, p.lon, S.day);
+  const iso = F.daily.time[S.day];
+  let v0 = '';
+  if (di) {
+    const lab = (p.t === 'c' ? STC : ST)[di.st];
+    v0 = `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}</div>`;
+  }
+  if (al) v0 += `<p style="margin:10px 0 0">${alertBadge(al, true)} <small style="color:var(--mute)">zona “${esc(al.zona)}”, Protezione Civile</small></p>`;
+  if (p.i) v0 += `<p class="note">${esc(p.i)}</p>`;
+  const body = {now: shNow, hrs: shHours, meteo: shMeteo, days: shDays, prof: shProf, trip: shTrip, tips: shTips}[shTab](F, p, di);
+  $('shb').innerHTML = v0 + body;
+}
+/* ---------------------------------------------------------------- dettaglio meteo */
+const n1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
+// Prossime 2 ore ogni 15 minuti: quando inizia o smette la pioggia (o la neve).
+function nowcast(F) {
+  const m = F.minutely_15, nk = nowKey().slice(0, 11) + romeParts().hour + ':' + pad(Math.floor(+romeParts().minute / 15) * 15);
+  let T, P, S2;
+  if (m && m.time && m.precipitation) { T = m.time; P = m.precipitation; S2 = m.snowfall || []; }
+  else { T = F.hourly.time; P = F.hourly.precipitation || []; S2 = F.hourly.snowfall || []; }
+  let i = T.findIndex(t => t >= nk); if (i < 0) return null;
+  const step = m && m.time ? 0.25 : 1, n = Math.round(2 / step), sl = [];
+  for (let k = i; k < Math.min(T.length, i + n); k++) sl.push({t: T[k], p: P[k] ?? 0, sn: (S2[k] ?? 0) > 0});
+  if (!sl.length) return null;
+  const wet = x => x.p >= 0.1, kind = sl.some(x => wet(x) && x.sn) ? 'neve' : 'pioggia';
+  const tot = sl.reduce((a, x) => a + x.p, 0);
+  let txt;
+  if (!sl.some(wet)) txt = 'asciutto per almeno 2 ore';
+  else if (wet(sl[0])) { const e = sl.findIndex(x => !wet(x)); txt = e < 0 ? `${kind} per tutte le prossime 2 ore (${n1(tot)} mm)` : `${kind} adesso, smette verso le ${hhmm(sl[e].t)}`; }
+  else { const b = sl.findIndex(wet); txt = `asciutto fino alle ${hhmm(sl[b].t)}, poi ${kind} (${n1(tot)} mm in tutto)`; }
+  return {txt: txt.replace(/^./, c => c.toUpperCase()), q: step === 0.25};
+}
+// Tendenza della pressione nelle ultime 3 ore: il segnale classico di peggioramento in montagna.
+function pressTrend(h, i) {
+  const a = h.pressure_msl; if (!a || a[i] == null || i < 3 || a[i - 3] == null) return null;
+  const d = a[i] - a[i - 3];
+  const t = d <= -3 ? 'in calo rapido: peggioramento probabile' : d <= -1 ? 'in calo: possibile peggioramento' : d >= 3 ? 'in forte aumento: miglioramento, ma possibile vento' : d >= 1 ? 'in aumento: tempo in miglioramento' : 'stabile';
+  return {p: a[i], d, t};
+}
+function shMeteo(F, p) {
+  if (S.lv === 'p') return `<div class="lock"><b style="color:var(--ink)">Il meteogramma è per i livelli Medio ed Esperto.</b><br>Mostra in un colpo d'occhio 3 giorni di nubi, temperatura, pioggia, vento, zero termico e pressione.<br><button class="pbtn" data-lv="m">Passa al livello Medio</button></div>`;
+  const h = F.hourly, E = F.elevation, ex = S.lv === 'e';
+  let s = h.time.findIndex(t => t >= nowKey()); if (S.day > 0) s = h.time.findIndex(t => t >= F.daily.time[S.day] + 'T00:00'); if (s < 0) s = 0;
+  const N = Math.min(72, h.time.length - s), PX = 12, W = N * PX, idx = Array.from({length: N}, (_, k) => s + k);
+  const X = k => k * PX + PX / 2, g = (key, i) => v(h, key, i);
+  const night = H => idx.map((i, k) => g('is_day', i) === 0 ? `<rect x="${k * PX}" y="0" width="${PX}" height="${H}" fill="currentColor" opacity=".05"/>` : '').join('');
+  const days = H => idx.map((i, k) => h.time[i].slice(11, 13) === '00' && k ? `<line x1="${k * PX}" x2="${k * PX}" y1="0" y2="${H}" stroke="currentColor" opacity=".25"/>` : '').join('');
+  const path = (A, Y) => A.map((x, k) => x == null ? '' : `${k && A[k - 1] != null ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x).toFixed(1)}`).join('');
+  const lbl = (A, Y, f, every = 6, up = 6) => A.map((x, k) => x != null && (k % every === 3) ? `<text x="${X(k)}" y="${Math.max(10, Y(x) - up)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${f(x)}</text>` : '').join('');
+  const row = (title, H, inner) => `<div class="mrow"><span class="mlab">${title}</span><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${night(H)}${days(H)}${inner}</svg></div>`;
+  const sc = (lo, hi, H, t = 6, b = 6) => x => t + (H - t - b) * (1 - (x - lo) / ((hi - lo) || 1));
+  // asse delle ore
+  const axis = `<div class="mrow"><svg width="${W}" height="30" viewBox="0 0 ${W} 30">${idx.map((i, k) => { const hh = h.time[i].slice(11, 13); return (hh === '00' || k === 0 ? `<text x="${k * PX + 2}" y="11" font-size="11" font-weight="700" fill="currentColor">${dayShort(h.time[i].slice(0, 10))}</text>` : '') + (+hh % 3 === 0 ? `<text x="${X(k)}" y="26" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">${hh}</text>` : ''); }).join('')}</svg></div>`;
+  // nubi per strato
+  const cl = ['cloud_cover_high', 'cloud_cover_mid', 'cloud_cover_low'].map((key, r) => idx.map((i, k) => { const c = g(key, i); return c ? `<rect x="${k * PX}" y="${r * 13}" width="${PX + 0.5}" height="12" fill="#7d8b97" opacity="${(c / 100 * 0.9).toFixed(2)}"/>` : ''; }).join('')).join('');
+  const clouds = row('Nubi alte, medie e basse', 39, cl);
+  // temperatura e rugiada
+  const T = idx.map(i => g('temperature_2m', i)), Td = idx.map(i => g('dew_point_2m', i)), all = T.concat(Td).filter(x => x != null);
+  const tlo = Math.min(...all) - 1, thi = Math.max(...all) + 2, YT = sc(tlo, thi, 110, 14);
+  const zero = tlo < 0 && thi > 0 ? `<line x1="0" x2="${W}" y1="${YT(0)}" y2="${YT(0)}" stroke="#3f8ee8" stroke-dasharray="3 3"/><text x="2" y="${YT(0) - 3}" font-size="10" fill="#3f8ee8">0°</text>` : '';
+  const temp = row(`Temperatura <i class="lk" style="background:currentColor"></i> e punto di rugiada <i class="lk dsh" style="color:#3f8ee8"></i>`, 110, `${zero}<path d="${path(Td, YT)}" fill="none" stroke="#3f8ee8" stroke-width="1.6" stroke-dasharray="4 3"/><path d="${path(T, YT)}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>${lbl(T, YT, x => r0(x) + '°')}`);
+  // pioggia, neve, probabilità
+  const P = idx.map(i => g('precipitation', i) ?? 0), Pm = Math.max(2, ...P), PP = idx.map(i => g('precipitation_probability', i));
+  const bars = idx.map((i, k) => { const x = P[k]; if (!x) return ''; const sn = (g('snowfall', i) ?? 0) > 0 || (T[k] ?? 9) <= 0.5, hgt = x / Pm * 66; return `<rect x="${k * PX + 1.5}" y="${74 - hgt}" width="${PX - 3}" height="${hgt}" rx="2" fill="${sn ? '#8fb7d6' : '#3f8ee8'}"/>`; }).join('');
+  const totP = idx.reduce((a, i) => a + (g('precipitation', i) ?? 0), 0);
+  const rain = row(`Pioggia <i class="lk" style="background:#3f8ee8"></i> e neve <i class="lk" style="background:#8fb7d6"></i> (mm/h, max ${n1(Pm)}) · probabilità <i class="lk thin" style="color:var(--mute)"></i> · ${n1(totP)} mm in tutto`, 78, `${bars}<path d="${path(PP, x => 74 - x / 100 * 66)}" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45"/>`);
+  // vento (in cresta dove serve)
+  const WW = idx.map(i => hikeWind(h, i, p, E)), Wm = Math.max(40, ...WW.map(w => w.g ?? 0)) * 1.1, YW = sc(0, Wm, 92, 24);
+  const arr = idx.map((i, k) => k % 3 === 1 && g('wind_direction_10m', i) != null ? `<g transform="translate(${X(k)} 11) rotate(${(g('wind_direction_10m', i) + 180) % 360})"><path d="M0 -8 L5 6 L0 3 L-5 6 Z" fill="currentColor" opacity=".75"/></g>` : '').join('');
+  const wind = row(`Vento <i class="lk" style="background:currentColor"></i> e raffiche <i class="lk dsh" style="color:var(--acc)"></i> km/h${exposed(p, E) ? ', in cresta' : ''}`, 92, `${arr}<path d="${path(WW.map(w => w.g), YW)}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="5 3"/><path d="${path(WW.map(w => w.w), YW)}" fill="none" stroke="currentColor" stroke-width="2.2"/>${lbl(WW.map(w => w.g), YW, x => r0(x))}`);
+  let out = axis + clouds + temp + rain + wind;
+  // zero termico e quota neve rispetto alla quota del punto
+  if (p.t !== 'c') {
+    const FZ = idx.map(i => g('freezing_level_height', i)), SH = idx.map(i => g('snowfall_height', i));
+    const hasSH = SH.some(x => x != null), SN = hasSH ? SH : FZ.map(x => x == null ? null : Math.max(0, x - 300));
+    const vals = FZ.concat(SN).filter(x => x != null).concat([E]);
+    const lo = Math.max(0, Math.min(...vals) - 200), hi = Math.max(...vals) + 200, YQ = sc(lo, hi, 100, 14);
+    out += row(`Zero termico <i class="lk" style="background:#3f8ee8"></i>, quota neve${hasSH ? '' : ' stimata'} <i class="lk dsh" style="color:#8fb7d6"></i> e quota del punto <i class="lk dsh" style="color:currentColor"></i> (m)`, 100,
+      `<line x1="0" x2="${W}" y1="${YQ(E)}" y2="${YQ(E)}" stroke="currentColor" stroke-dasharray="2 4" opacity=".7"/><text x="4" y="${YQ(E) - 4}" font-size="10.5" font-weight="700" fill="currentColor">qui ${r0(E)} m</text>
+       <path d="${path(SN, YQ)}" fill="none" stroke="#8fb7d6" stroke-width="1.8" stroke-dasharray="5 3"/><path d="${path(FZ, YQ)}" fill="none" stroke="#3f8ee8" stroke-width="2.2"/>${lbl(FZ, YQ, x => Math.round(x / 100) * 100)}`);
+  }
+  if (ex) {
+    const PR = idx.map(i => g('pressure_msl', i));
+    if (PR.some(x => x != null)) { const pv = PR.filter(x => x != null), YP = sc(Math.min(...pv) - 1, Math.max(...pv) + 1, 74, 14); out += row('Pressione al livello del mare (hPa)', 74, `<path d="${path(PR, YP)}" fill="none" stroke="currentColor" stroke-width="2"/>${lbl(PR, YP, x => r0(x))}`); }
+    const CA = idx.map(i => g('cape', i) ?? 0), LP = idx.map(i => g('lightning_potential', i)), Cm = Math.max(500, ...CA);
+    out += row(`Instabilità: CAPE (J/kg, max ${r0(Math.max(...CA))})${LP.some(x => x) ? ' e potenziale di fulmini ⚡' : ''}`, 64,
+      idx.map((i, k) => CA[k] ? `<rect x="${k * PX + 1.5}" y="${60 - CA[k] / Cm * 50}" width="${PX - 3}" height="${CA[k] / Cm * 50}" rx="2" fill="${CA[k] >= 1000 ? 'var(--badb)' : CA[k] >= 400 ? 'var(--warnb)' : '#9aa7b1'}"/>` : '').join('')
+      + LP.map((x, k) => x > 0 ? `<text x="${X(k)}" y="10" text-anchor="middle" font-size="10">⚡</text>` : '').join(''));
+  }
+  return `<h3>Meteogramma, prossimi 3 giorni</h3><div class="mwrap">${out}</div>
+  <p class="note">Scorri di lato. Le fasce più scure sono le ore di notte, le linee verticali la mezzanotte. Valori alla quota di ${esc(p.n)} (${r0(E)} m)${hasSnowH(F) ? '; quota neve calcolata dal modello' : '; quota neve stimata 300 m sotto lo zero termico'}.${ex ? ' CAPE oltre 1000 J/kg: aria molto instabile, temporali possibili se c\'è innesco.' : ''}</p>`;
+}
+const hasSnowH = F => (F.hourly.snowfall_height || []).some(x => x != null);
+
+function shNow(F, p) {
+  const c = F.current || {}, h = F.hourly, i = Math.max(0, h.time.indexOf(nowKey())), E = F.elevation;
+  const hw = hikeWind(h, i, p, E);
+  const sr = F.daily.sunrise?.[0], ss = F.daily.sunset?.[0];
+  const left = ss ? Math.round(hOf(ss) * 60 - nowMin()) : null;
+  const luce = left == null ? '' : left > 0 ? `tramonto alle ${hhmm(ss)}, mancano ${Math.floor(left / 60)} h ${pad(left % 60)} min` : `tramonto alle ${hhmm(ss)}: è già buio`;
+  const fz = v(h, 'freezing_level_height', i), sd = v(h, 'snow_depth', i), vis = v(h, 'visibility', i), cape = v(h, 'cape', i);
+  const [, wtxt] = wx(c.weather_code, c.is_day);
+  const ex = S.lv === 'e', city = p.t === 'c';
+  const nc = nowcast(F), pt = pressTrend(h, i), sun = F.daily.sunshine_duration?.[0];
+  const sh = v(h, 'snowfall_height', i), li = v(h, 'lifted_index', i);
+  const extra = `${nc ? `<div class="nowc"><b>Prossime 2 ore</b> ${esc(nc.txt)}${nc.q ? ' <small>(ogni 15 minuti)</small>' : ''}</div>` : ''}`;
+  const more = `${pt && S.lv !== 'p' ? `<div class="wide"><span>Pressione</span><b style="white-space:normal">${r0(pt.p)} hPa, ${pt.d > 0 ? '+' : ''}${n1(pt.d)} in 3 ore: ${pt.t}</b></div>` : ''}
+    ${S.lv !== 'p' && v(h, 'cloud_cover_low', i) != null ? `<div class="wide"><span>Nubi basse · medie · alte</span><b>${r0(v(h, 'cloud_cover_low', i))}% · ${r0(v(h, 'cloud_cover_mid', i))}% · ${r0(v(h, 'cloud_cover_high', i))}%</b></div>` : ''}
+    ${sun != null ? `<div><span>Sole previsto oggi</span><b>${n1(sun / 3600)} ore</b></div>` : ''}
+    ${p.t !== 'c' && S.lv !== 'p' && sh != null ? `<div><span>Quota neve (modello)</span><b>${Math.round(sh / 50) * 50} m</b></div>` : ''}
+    ${S.lv === 'e' && li != null ? `<div><span>Lifted index</span><b>${n1(li)} ${li <= -4 ? '(molto instabile)' : li <= -1 ? '(instabile)' : li < 2 ? '(debolmente stabile)' : '(stabile)'}</b></div>` : ''}`;
+  return `${extra}<div class="now">${ico(c.weather_code, c.is_day, '')}<div class="tt">${r0(c.temperature_2m)}°</div><div class="ds">${wtxt}<br>percepita <b>${r0(c.apparent_temperature)}°</b> · alle ${hhmm(c.time)}</div></div>
+  <div class="grid2">
+    <div><span>Vento${hw.q ? ' (stima in cresta)' : ''}</span><b>${arrow(c.wind_direction_10m)} ${r0(hw.q ? hw.w : c.wind_speed_10m)} km/h ${dirTxt(c.wind_direction_10m)}</b></div>
+    <div><span>Raffiche${hw.q ? ' in quota' : ''}</span><b>${r0(hw.q ? hw.g : c.wind_gusts_10m)} km/h</b></div>
+    <div><span>Umidità</span><b>${r0(c.relative_humidity_2m)}%</b></div>
+    <div><span>Pioggia adesso</span><b>${String(c.precipitation ?? 0).replace('.', ',')} mm</b></div>
+    ${!city && S.lv !== 'p' ? `<div><span>Zero termico</span><b>${fz != null ? Math.round(fz / 50) * 50 + ' m' : '–'}</b></div>` : ''}
+    ${!city ? `<div><span>Neve al suolo</span><b>${sd != null ? r0(sd * 100) + ' cm' : '–'}</b></div>` : ''}
+    ${ex ? `<div><span>Visibilità</span><b>${vis != null ? (vis >= 10000 ? 'oltre 10 km' : String(Math.round(vis / 100) / 10).replace('.', ',') + ' km') : '–'}</b></div><div><span>CAPE (instabilità)</span><b>${r0(cape)} J/kg</b></div>` : ''}
+    ${more}
+    <div class="wide"><span>Luce</span><b style="white-space:normal">alba ${hhmm(sr)} · ${luce}</b></div>
+    ${!city ? (() => { const m = moon(); return `<div class="wide"><span>Luna</span><b style="white-space:normal">${m.n}, illuminata al ${m.ill}%${m.ill >= 70 ? ': buona luce per uscite all\'alba o di notte' : ''}</b></div>`; })() : ''}
+  </div>
+  <p class="note">Valori del modello per ${E != null ? r0(E) + ' m' : 'questo punto'}, ogni 15 minuti${hw.q ? '. Sulle creste il vento è stimato dall\'atmosfera libera alla stessa quota' : ''}.</p>${camHTML(p)}`;
+}
+function shHours(F, p) {
+  const h = F.hourly, E = F.elevation, nk = nowKey();
+  let s = h.time.findIndex(t => t >= nk);
+  if (S.day > 0) s = h.time.findIndex(t => t >= F.daily.time[S.day] + 'T06:00');
+  if (s < 0) s = 0;
+  const idx = []; for (let i = s; i < Math.min(h.time.length, s + 48); i++) idx.push(i);
+  const P = 74, W = idx.length * P - 6, H = 132, top = 18, bot = 26;
+  const T = idx.map(i => v(h, 'temperature_2m', i)), G = idx.map(i => hikeWind(h, i, p, E).g), R = idx.map(i => v(h, 'precipitation', i) ?? 0);
+  const tv = T.filter(x => x != null), tmin = Math.min(...tv), tmax = Math.max(...tv), rng = Math.max(4, tmax - tmin);
+  const gmax = Math.max(60, ...G.filter(x => x != null));
+  const X = k => k * P + 31, YT = t => top + (H - top - bot) * (1 - (t - tmin) / rng), YG = g => top + (H - top - bot) * (1 - g / gmax);
+  const line = (A, Y) => A.map((x, k) => x == null ? '' : `${k && A[k - 1] != null ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x).toFixed(1)}`).join('');
+  const bars = R.map((r, k) => r > 0 ? `<rect x="${X(k) - 12}" y="${H - bot - Math.min(1, r / 5) * (H - top - bot)}" width="24" height="${Math.min(1, r / 5) * (H - top - bot)}" rx="3" fill="#3f8ee8" opacity=".55"/>` : '').join('');
+  const nights = idx.map((i, k) => v(h, 'is_day', i) === 0 ? `<rect x="${k * P - 3}" y="0" width="${P}" height="${H - bot + 4}" fill="currentColor" opacity=".06"/>` : '').join('');
+  const lab = T.map((t, k) => t != null && (t === tmax || t === tmin || k % 6 === 0) ? `<text x="${X(k)}" y="${YT(t) - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${r0(t)}°</text>` : '').join('');
+  const chart = `<svg class="hchart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico di temperatura, pioggia e raffiche nelle prossime 48 ore">${nights}${bars}
+    <path d="${line(G, YG)}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="${line(T, YT)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>${lab}</svg>`;
+  const cols = idx.map((i, k) => {
+    const t = h.time[i], x = hour(h, i, p, E, S.lv), hw = hikeWind(h, i, p, E), night = v(h, 'is_day', i) === 0;
+    const pr = v(h, 'precipitation', i), pp = v(h, 'precipitation_probability', i), fz = v(h, 'freezing_level_height', i);
+    const dm = k === 0 || t.slice(11, 13) === '00' ? `<i class="dm">${dayShort(t.slice(0, 10))}</i>` : '<i class="dm"></i>';
+    return `<div class="hc s${x.c}${night ? ' nt' : ''}" title="${esc(whyTxt(x.why))}">${dm}<b>${t.slice(11, 13)}</b>${ico(v(h, 'weather_code', i), !night)}
+      <div class="te">${r0(v(h, 'temperature_2m', i))}°</div>
+      <div class="pr">${pr ? String(Math.round(pr * 10) / 10).replace('.', ',') + ' mm' : (pp != null ? pp + '%' : '')}</div>
+      <div class="wd">${arrow(v(h, 'wind_direction_10m', i))}${r0(hw.g)}</div>
+      ${S.lv !== 'p' && p.t !== 'c' ? `<div class="ex">0° ${fz != null ? (fz / 1000).toFixed(1).replace('.', ',') + ' km' : '–'}${S.lv === 'e' ? `<br>CAPE ${r0(v(h, 'cape', i))}` : ''}</div>` : ''}</div>`;
+  }).join('');
+  return `<h3>Prossime 48 ore</h3><div class="hwrap">${chart}<div class="hrs">${cols}</div></div>
+  <p class="hleg"><span><i style="background:currentColor"></i>temperatura</span><span><i style="background:#3f8ee8;opacity:.6"></i>pioggia (mm)</span><span><i class="ds"></i>raffiche${exposed(p, E) ? ' in cresta' : ''}</span><span><i style="background:currentColor;opacity:.15"></i>notte</span></p>
+  <p class="note">Scorri di lato. Sotto ogni ora: temperatura, pioggia (mm o probabilità), raffiche in km/h${S.lv !== 'p' && p.t !== 'c' ? ', zero termico' : ''}. Il colore in alto è il semaforo dell'ora.</p>`;
+}
+function shDays(F, p) {
+  const dl = F.daily;
+  return `<h3>La settimana</h3><div class="dl">${dl.time.map((iso, d) => {
+    const di = dayInfo(F, d, p, S.lv);
+    if (!di || di.st === -1 && dl.temperature_2m_max[d] == null) return `<div class="dr"><div class="dn"><b>${dayName(iso, d)}</b></div><div></div><div class="dv"><em>Dati non disponibili con questo modello</em></div><div></div></div>`;
+    return `<div class="dr s${di.st}"><div class="dn"><b>${dayName(iso, d)}</b><small>${dayShort(iso)}</small></div>${ico(dl.weather_code[d], 1)}
+      <div class="dv">${di.over ? 'Luce finita' : di.win ? `Finestra <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]}` : ''}` : '<b>Nessuna finestra</b>'}<br>
+      <em>${dl.sunshine_duration?.[d] != null ? n1(dl.sunshine_duration[d] / 3600) + ' h di sole · ' : ''}${dl.precipitation_sum[d] ? String(Math.round(dl.precipitation_sum[d] * 10) / 10).replace('.', ',') + ' mm' + (dl.precipitation_hours?.[d] ? ' in ' + r0(dl.precipitation_hours[d]) + ' h' : '') : 'asciutto'}${dl.wind_direction_10m_dominant?.[d] != null ? ' · vento da ' + dirTxt(dl.wind_direction_10m_dominant[d]) : ''}${S.lv !== 'p' && dl.snowfall_sum[d] && hasSnowH(F) ? ' · quota neve ' + Math.round(Math.min(...F.hourly.time.map((t, i) => t.slice(0, 10) === iso && (F.hourly.snowfall?.[i] ?? 0) > 0 ? F.hourly.snowfall_height[i] : Infinity).filter(isFinite)) / 50) * 50 + ' m' : ''}${dl.snowfall_sum[d] ? ' · neve ' + r0(dl.snowfall_sum[d]) + ' cm' : ''}${di.gmax != null ? ' · raffiche ' + r0(di.gmax) : ''}${S.lv !== 'p' && di.fzmin != null && p.t !== 'c' ? ' · 0° ' + Math.round(di.fzmin / 50) * 50 + ' m' : ''}</em></div>
+      <div class="tm">${r0(dl.temperature_2m_min[d])}° / ${r0(dl.temperature_2m_max[d])}°</div></div>`;
+  }).join('')}</div><p class="note">Il colore è il semaforo della giornata per il livello ${LV[S.lv].n.toLowerCase()}. Oltre i 3 giorni le previsioni sono meno affidabili, soprattutto per i temporali.</p>${cmpHTML(DET[keyOf(p)] && DET[keyOf(p)].M, F)}`;
+}
+function cmpHTML(M, F) {
+  if (!M) return '';
+  if (S.lv === 'p') return `<p class="note">Questa previsione è confrontata con ${M.length} modelli meteo diversi: l'affidabilità la trovi nel riquadro colorato in alto.</p>`;
+  const d = S.day, a = agree(M, d), n = x => x == null ? '–' : String(Math.round(Math.max(0, x) * 10) / 10).replace('.', ',');
+  return `<h3>Confronto tra modelli, ${dayName(F.daily.time[d], d).toLowerCase()}</h3>
+  <table class="prof cmp"><thead><tr><th>Modello</th><th>Min / max</th><th>Pioggia</th><th>Raffiche</th></tr></thead><tbody>
+  ${M.map(m => `<tr><td>${esc(m.n)}</td>${m.temperature_2m_max[d] == null ? '<td colspan="3" class="cl">oltre il suo orizzonte</td>' : `<td>${r0(m.temperature_2m_min[d])}° / ${r0(m.temperature_2m_max[d])}°</td><td>${n(m.precipitation_sum[d])} mm</td><td>${r0(m.wind_gusts_10m_max[d])} km/h</td>`}</tr>`).join('')}
+  </tbody></table>
+  <p class="note">${a ? `Affidabilità <b>${a.txt}</b>${a.why ? ': ' + esc(a.why) : ''}. ` : ''}Quando i modelli sono d'accordo la previsione è più sicura; se divergono, tieni un piano B. Valori al suolo della cella del modello; le raffiche in cresta possono essere più forti.</p>`;
+}
+function shProf(F, p) {
+  if (S.lv === 'p') return `<div class="lock"><b style="color:var(--ink)">Il profilo in quota è per i livelli Medio ed Esperto.</b><br>Mostra temperatura, vento e nubi a ogni quota, dal fondovalle a sopra le vette.<br><button class="pbtn" data-lv="m">Passa al livello Medio</button></div>`;
+  const h = F.hourly, E = F.elevation, nk = nowKey();
+  let s = Math.max(0, h.time.findIndex(t => t >= nk));
+  if (S.day > 0) s = Math.max(0, h.time.findIndex(t => t >= F.daily.time[S.day] + 'T12:00'));
+  const i = shProf.i != null && shProf.k === keyOf(p) + S.day ? shProf.i : s;
+  shProf.k = keyOf(p) + S.day; shProf.i = i;
+  const rows = [];
+  for (const l of ['900', ...LEV, '500']) {
+    const z = v(h, 'geopotential_height_' + l + 'hPa', i), t = v(h, 'temperature_' + l + 'hPa', i);
+    if (z == null || t == null || z < E - 150) continue;
+    rows.push({z, t, w: v(h, 'wind_speed_' + l + 'hPa', i), d: v(h, 'wind_direction_' + l + 'hPa', i), rh: v(h, 'relative_humidity_' + l + 'hPa', i)});
+  }
+  rows.push({z: E, t: v(h, 'temperature_2m', i), w: v(h, 'wind_speed_10m', i), d: v(h, 'wind_direction_10m', i), rh: v(h, 'relative_humidity_2m', i), me: 1});
+  rows.sort((a, b) => b.z - a.z);
+  const fz = v(h, 'freezing_level_height', i);
+  const cl = rh => rh == null ? '' : rh >= 95 ? 'dentro le nubi' : rh >= 85 ? 'umido, nubi vicine' : rh <= 40 ? 'secco' : '';
+  let tb = '', zt = false;
+  for (const r of rows) {
+    if (!zt && fz != null && fz > r.z) { tb += `<tr class="zt"><td>${Math.round(fz / 50) * 50} m</td><td>0°</td><td colspan="2">zero termico</td></tr>`; zt = true; }
+    tb += `<tr class="${r.me ? 'me' : ''}"><td>${Math.round(r.z / 10) * 10} m${r.me ? ' (qui)' : ''}</td><td>${r.t != null ? String(Math.round(r.t * 10) / 10).replace('.', ',') : '–'}°</td><td>${arrow(r.d)} ${r0(r.w)} km/h</td><td class="cl">${cl(r.rh)}</td></tr>`;
+  }
+  if (!zt && fz != null) tb += `<tr class="zt"><td>${Math.round(fz / 50) * 50} m</td><td>0°</td><td colspan="2">zero termico</td></tr>`;
+  const T = v(h, 'temperature_2m', i), Td = v(h, 'dew_point_2m', i), cape = v(h, 'cape', i);
+  const base = T != null && Td != null ? E + 125 * (T - Td) : null;
+  const capeT = cape == null ? '–' : cape < 300 ? 'debole' : cape < 1000 ? 'moderata' : cape < 2000 ? 'forte' : 'molto forte';
+  const max = Math.min(h.time.length - 1, s + 72);
+  return `<h3>Profilo alle ${h.time[i].slice(11, 16)} di ${dayName(h.time[i].slice(0, 10), Math.round((new Date(h.time[i].slice(0, 10)) - new Date(todayISO())) / 864e5)).toLowerCase()}</h3>
+  <input type="range" class="rng" id="prng" min="${Math.max(0, s - 6)}" max="${max}" value="${i}" aria-label="Ora del profilo">
+  <table class="prof"><thead><tr><th>Quota</th><th>Temp.</th><th>Vento</th><th></th></tr></thead><tbody>${tb}</tbody></table>
+  <div class="grid2" style="margin-top:12px">
+    <div><span>Quota neve (stima)</span><b>${fz != null ? Math.max(0, Math.round((fz - 300) / 50) * 50) + ' m' : '–'}</b></div>
+    ${S.lv === 'e' ? `<div><span>Base nubi cumuliformi (stima)</span><b>${base != null ? Math.round(base / 50) * 50 + ' m' : '–'}</b></div>
+    <div><span>Instabilità (CAPE)</span><b>${r0(cape)} J/kg, ${capeT}</b></div>
+    <div><span>Nubi basse / totali</span><b>${r0(v(h, 'cloud_cover_low', i))}% / ${r0(v(h, 'cloud_cover', i))}%</b></div>` : ''}
+  </div>
+  <p class="note">Quote dai livelli di pressione del modello. La quota neve è stimata 300 m sotto lo zero termico; la base delle nubi con la regola dei 125 m per grado tra temperatura e punto di rugiada. Sono stime: in valle, con l'aria fredda ferma, la neve può scendere più in basso.</p>`;
+}
+function shTips(F, p, di) {
+  if (!di) return '';
+  const city = p.t === 'c', E = F.elevation, lv = S.lv, li = [];
+  const at = Math.min(...di.hrs.filter(x => x.c >= 0).map(x => v(F.hourly, 'apparent_temperature', x.i) ?? 99));
+  const instab = di.hrs.some(x => x.why.includes('instab') || x.why.includes('temporale'));
+  const lateStorm = di.hrs.some(x => x.hh >= 12 && (x.why.includes('instab') || x.why.includes('temporale')));
+  const add = (cl, b, s) => li.push(`<li class="${cl}"><b>${b}</b><span>${s}</span></li>`);
+  if (di.st === 2) add('r', city ? 'Giornata di brutto tempo' : 'Oggi meglio rinunciare o scegliere un giro basso e breve', esc(whyTxt(di.why)) + '.');
+  if (instab) add(lateStorm ? 'r' : 'w', 'Temporali possibili', lateStorm ? 'Parti presto e lascia creste e vette entro le 13. Se senti tuoni, scendi subito e stai lontano da croci, tralicci e alberi isolati.' : 'Tieni d\'occhio il cielo: se le nubi crescono a torre, torna indietro.');
+  if (!city && di.gmax != null && di.gmax >= TH[lv].g[0]) add(di.gmax >= TH[lv].g[1] ? 'r' : 'w', `Vento forte${di.q ? ' in cresta' : ''}: ${r0(di.gmax)} km/h`, lv === 'p' ? 'Evita creste e passaggi esposti: le raffiche fanno perdere l\'equilibrio.' : 'Valuta itinerari riparati; in cresta il freddo percepito scende molto.');
+  if (!city && di.snow >= 0.05) add(lv === 'p' ? 'r' : 'w', `Neve al suolo: circa ${r0(di.snow * 100)} cm`, lv === 'p' ? 'Su neve servono esperienza e attrezzatura: scegli un sentiero basso senza neve o vai con una guida.' : lv === 'm' ? 'Ramponi o ciaspole secondo la neve; controlla il bollettino valanghe prima di partire.' : 'Valuta il pericolo valanghe sul bollettino Meteomont; ARTVA, pala e sonda per ogni uscita su pendii innevati.');
+  else if (!city && di.fzmin != null && di.fzmin < E) add('w', 'Sotto zero alla tua quota', `Lo zero termico scende fino a ${Math.round(di.fzmin / 50) * 50} m: possibile ghiaccio su rocce e sentieri all'ombra.`);
+  if (at < 5) add(at < TH[lv].at[0] ? 'w' : '', `Freddo percepito fino a ${r0(at)}°`, 'Vestiti a strati: maglia tecnica, pile, giacca antivento, berretto e guanti anche se a valle fa caldo.');
+  if (di.ppm != null && di.ppm >= 30) add('', `Pioggia probabile (${di.ppm}%)`, 'Giacca impermeabile e copri-zaino; i sentieri di terra e roccia diventano scivolosi.');
+  if (di.uv != null && di.uv >= 5) add('', `Sole forte (UV ${r0(di.uv)})`, 'Crema solare, occhiali e cappello: in quota si brucia prima.');
+  if (di.tmax != null && di.tmax >= 27) add(di.tmax >= TH[lv].hot[0] ? 'w' : '', `Caldo: fino a ${r0(di.tmax)}°`, 'Parti all\'alba, porta almeno 2 litri d\'acqua a testa ed evita le salite al sole nelle ore centrali.');
+  if (!city && di.ss) add('', `Luce: alba ${hhmm(di.sr)}, tramonto ${hhmm(di.ss)}`, lv === 'e' ? 'Frontale sempre nello zaino.' : 'Calcola il rientro con almeno un\'ora di margine prima del tramonto e porta comunque una frontale.');
+  if (!city) {
+    add('', 'Sempre nello zaino', lv === 'p' ? 'Acqua, qualcosa da mangiare, giacca, telefono carico, cartina o traccia del percorso. Scegli sentieri segnati e non andare da solo.' : lv === 'm' ? 'Acqua, cibo, strati caldi, guscio, kit di primo soccorso, frontale, traccia scaricata offline e batteria di scorta.' : 'Kit di primo soccorso e telo termico, traccia offline, batteria di scorta; attrezzatura tecnica secondo l\'itinerario e le condizioni del giorno.');
+    add('', 'Di\' a qualcuno dove vai', 'Itinerario e orario di rientro. In emergenza chiama il 112.');
+  }
+  const intro = {p: 'Consigli per chi inizia: semplici e prudenti.', m: 'Consigli per escursionisti con un po\' di esperienza.', e: 'Note rapide per escursionisti esperti.'}[lv];
+  return `<h3>Cosa fare ${dayName(di.iso, S.day).toLowerCase()}</h3><p class="note">${intro}</p><ul class="ck">${li.join('')}</ul>
+  ${!city && (di.snow >= 0.01 || (di.sns || 0) > 0) ? '<p class="note">Neve e valanghe: <a href="https://meteomont.carabinieri.it/home" target="_blank" rel="noopener">bollettino Meteomont dei Carabinieri</a>.</p>' : ''}`;
+}
+
+/* ---------------------------------------------------------------- escursione: tempi, rientro, acqua, messaggio */
+// Fase lunare calcolata qui (luna nuova di riferimento 6/1/2000 18:14 UTC, mese sinodico 29,53 giorni).
+function moon(d = new Date()) {
+  const P = 29.530588853, age = (((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % P + P) % P;
+  const ill = Math.round((1 - Math.cos(2 * Math.PI * age / P)) / 2 * 100);
+  const N = ['Luna nuova', 'Luna crescente', 'Primo quarto', 'Gibbosa crescente', 'Luna piena', 'Gibbosa calante', 'Ultimo quarto', 'Luna calante'];
+  return {n: N[Math.floor((age / P) * 8 + 0.5) % 8], ill, age};
+}
+const hm = x => { const t = Math.round(x * 60); return `${Math.floor(t / 60)}:${pad(((t % 60) + 60) % 60)}`; };
+const dur = x => { const t = Math.round(x * 60); return t >= 60 ? `${Math.floor(t / 60)} h ${pad(t % 60)} min` : `${t} min`; };
+const planKey = p => p.lat + ',' + p.lon;
+function planDefaults(p, F) {
+  const E = F.elevation || p.el || 1000;
+  return {up: p.t === 'v' ? Math.max(300, Math.round((E - Math.max(400, E - 900)) / 50) * 50) : 400, km: p.t === 'v' ? 10 : 8, ar: true, start: S.day === 0 ? Math.min(20, Math.max(7, Math.ceil(nowMin() / 60 + 0.5))) : 8};
+}
+// Tempi secondo la norma DIN 33466 usata da CAI e club alpini: 300 m/h in salita, 500 m/h in discesa, 4 km/h in piano;
+// si somma il maggiore alla metà del minore. Poi il ritmo del livello e le soste.
+function tripCalc(q, lv) {
+  const up = Math.max(0, +q.up || 0), down = q.ar ? up : Math.max(0, +q.down || 0), km = Math.max(0, +q.km || 0);
+  const tv = up / 300 + down / 500, th = km / 4;
+  const base = Math.max(tv, th) + Math.min(tv, th) / 2;
+  const f = {p: 1.25, m: 1, e: 0.85}[lv], soste = {p: 0.2, m: 0.12, e: 0.08}[lv];
+  return {up, down, km, base, t: base * f * (1 + soste), f, soste};
+}
+function shTrip(F, p, di) {
+  const k = planKey(p), q = Object.assign(planDefaults(p, F), S.plan[k] || {});
+  const c = tripCalc(q, S.lv), h = F.hourly, E = F.elevation, iso = F.daily.time[S.day];
+  const sr = F.daily.sunrise?.[S.day], ss = F.daily.sunset?.[S.day];
+  const srH = sr ? hOf(sr) : 7, ssH = ss ? hOf(ss) : 17;
+  const start = +q.start, end = start + c.t, margin = ssH - end;
+  // ore dell'escursione: meteo alla quota del punto (la parte più esposta del percorso)
+  const bad = [];
+  for (let i = 0; i < h.time.length; i++) {
+    if (h.time[i].slice(0, 10) !== iso) continue;
+    const hh = +h.time[i].slice(11, 13);
+    if (hh + 1 <= start || hh >= end) continue;
+    const x = hour(h, i, p, E, S.lv);
+    if (x.c === 2 && !(x.why.length === 1 && x.why[0] === 'buio')) bad.push({hh, k: x.why[0]});
+  }
+  // partenza consigliata: nella finestra migliore, rientrando almeno 1 ora prima del tramonto
+  let best = null;
+  if (di && di.win) { const s0 = Math.max(di.win.s, Math.ceil(srH)), lim = Math.min(di.win.e + 1, ssH - 1); if (s0 + c.t <= lim) best = s0; }
+  const tmax = di && di.tmax != null ? di.tmax : 15;
+  const water = Math.max(1, Math.round(c.t * (0.35 + (tmax > 20 ? 0.15 : 0) + (tmax > 27 ? 0.2 : 0)) * 2) / 2);
+  let verdict, cls;
+  if (end > ssH) { verdict = `Rientri dopo il tramonto (${hhmm(ss)}): parti prima o accorcia il giro.`; cls = 2; }
+  else if (bad.length) {
+    const need = bad[0].hh - c.t;
+    verdict = `Durante il giro: ${WHY[bad[0].k]} dalle ${bad[0].hh}. ` + (need >= Math.floor(srH) - 0.01 && need < start ? `Per rientrare prima dovresti partire entro le ${hm(Math.floor(need * 2) / 2)}, oppure accorciare il giro.` : 'Accorcia il giro o scegli un altro giorno.');
+    cls = 2;
+  }
+  else if (margin < 1) { verdict = `Rientri con meno di un'ora di luce: tieni la frontale a portata di mano.`; cls = 1; }
+  else { verdict = `Il giro sta nella luce e nella finestra meteo, con ${dur(margin)} di margine sul tramonto.`; cls = 0; }
+  const startOpts = []; for (let x = 4; x <= 20; x += 0.5) startOpts.push(`<option value="${x}"${Math.abs(x - start) < 0.01 ? ' selected' : ''}>${hm(x)}</option>`);
+  const ret = start + c.t, alarm = ret + 2;
+  const msg = `Escursione ${dayName(iso, S.day).toLowerCase()} ${dayShort(iso)}: ${p.n}${E ? ' (' + r0(E) + ' m)' : ''}. Parto alle ${hm(start)}, rientro previsto verso le ${hm(ret)}. Se non mi faccio sentire entro le ${hm(alarm)} chiama il 112 e dai questa posizione: ${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)} https://www.openstreetmap.org/?mlat=${(+p.lat).toFixed(5)}&mlon=${(+p.lon).toFixed(5)}#map=15/${(+p.lat).toFixed(5)}/${(+p.lon).toFixed(5)}`;
+  return `<h3>Pianifica l'escursione</h3>
+  <div class="trip" data-k="${esc(k)}">
+    <label>Dislivello in salita <span><input type="number" inputmode="numeric" min="0" max="4000" step="50" data-f="up" value="${c.up}"> m</span></label>
+    <label>Distanza totale <span><input type="number" inputmode="decimal" min="0" max="60" step="0.5" data-f="km" value="${c.km}"> km</span></label>
+    <label class="chk"><input type="checkbox" data-f="ar"${q.ar ? ' checked' : ''}> Andata e ritorno per la stessa via</label>
+    ${q.ar ? '' : `<label>Dislivello in discesa <span><input type="number" inputmode="numeric" min="0" max="4000" step="50" data-f="down" value="${c.down}"> m</span></label>`}
+    <label>Partenza <span><select data-f="start">${startOpts.join('')}</select></span></label>
+  </div>
+  <div class="verd s${cls}" style="margin-top:12px"><b>${['Si può fare', 'Fattibile, con attenzione', 'Da rivedere'][cls]}</b><p>${verdict}</p></div>
+  <div class="grid2" style="margin-top:10px">
+    <div><span>Tempo di cammino</span><b>${dur(c.t)}</b></div>
+    <div><span>Rientro previsto</span><b>${hm(ret)}</b></div>
+    <div><span>Tramonto</span><b>${hhmm(ss)}</b></div>
+    <div><span>Acqua a testa</span><b>${String(water).replace('.', ',')} litri</b></div>
+    ${best != null ? `<div class="wide"><span>Partenza consigliata</span><b style="white-space:normal">entro le ${hm(best)}, per stare nella finestra migliore (${di.win.s}–${di.win.e + 1}) e rientrare con la luce</b></div>` : ''}
+  </div>
+  <p class="note">Tempi con la norma DIN 33466 usata dai club alpini (300 m/h in salita, 500 m/h in discesa, 4 km/h in piano), ${S.lv === 'p' ? 'più lenti del 25% per chi inizia' : S.lv === 'e' ? 'più rapidi del 15% per chi è allenato' : 'a ritmo medio'}, soste comprese. Il meteo è quello della quota di ${esc(p.n)}: in basso di solito è più mite. Dislivello e distanza li trovi sulla traccia del sentiero o sulla cartina.</p>
+  <h3>Lascia detto a qualcuno</h3>
+  <textarea class="msg" id="tripmsg" rows="5" aria-label="Messaggio da mandare">${esc(msg)}</textarea>
+  <div class="cact"><button class="pri" id="msgshare">Invia…</button><a class="cbtn" id="msgwa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp ↗</a><button id="msgcopy">Copia</button></div>
+  <p class="note">Puoi modificare il testo prima di inviarlo. Chi lo riceve ha già la posizione sulla mappa e l'ora oltre la quale chiamare il 112.</p>
+  <h3>Coordinate del punto</h3>
+  ${coordHTML(p.lat, p.lon)}`;
+}
+function dms(x, pos, neg) { const a = Math.abs(x), d = Math.floor(a), m = Math.floor((a - d) * 60), s = ((a - d) * 60 - m) * 60; return `${d}°${pad(m)}′${s.toFixed(1).padStart(4, '0')}″ ${x >= 0 ? pos : neg}`; }
+const coordHTML = (lat, lon, extra = '') => `<div class="coord"><b>${(+lat).toFixed(5).replace('.', ',')}  ${(+lon).toFixed(5).replace('.', ',')}</b><span>${dms(+lat, 'N', 'S')}  ${dms(+lon, 'E', 'O')}</span>${extra}<button class="cpy" data-copy="${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}">Copia le coordinate</button></div>`;
+async function copyText(t, ta) {
+  try { await navigator.clipboard.writeText(t); toast('Copiato'); return; } catch (e) {}
+  try { const x = ta || Object.assign(document.createElement('textarea'), {value: t}); if (!ta) document.body.appendChild(x); x.select(); document.execCommand('copy'); if (!ta) x.remove(); toast('Copiato'); }
+  catch (e) { toast('Tieni premuto sul testo per copiarlo'); }
+}
+// SOS: le coordinate GPS grandi, da dettare al 112.
+function sos() {
+  const d = $('sosd'); d.hidden = false; $('sosb').innerHTML = '<p>Cerco la posizione con il GPS…</p>';
+  if (!navigator.geolocation) { $('sosb').innerHTML = '<p>Questo dispositivo non dà la posizione.</p>'; return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const c = pos.coords;
+    $('sosb').innerHTML = coordHTML(c.latitude, c.longitude, `<span>Precisione circa ${r0(c.accuracy)} m${c.altitude != null ? ` · quota GPS ${r0(c.altitude)} m` : ''} · ${new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit', timeZone: TZ})}</span>`)
+      + `<a class="call" href="tel:112">Chiama il 112</a><p class="note">Se la chiamata non parte, componi 112 a mano e detta le coordinate qui sopra. Anche senza campo del tuo operatore il 112 prova a passare su altre reti.</p>`;
+  }, () => { $('sosb').innerHTML = '<p>Non ho il permesso di usare la posizione. Attivalo nelle impostazioni del browser o del telefono.</p><a class="call" href="tel:112">Chiama il 112</a>'; }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+}
+
+/* ---------------------------------------------------------------- ricerca e posizione */
+let qT = 0;
+async function search(q) {
+  const box = $('res');
+  if (q.length < 2) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = '<p>Cerco…</p>';
+  try {
+    const {j} = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=8&language=it&format=json&countryCode=IT`);
+    const R = j.results || [];
+    search.R = R;
+    box.innerHTML = '<div class="rh"><b>Risultati</b><button id="resx" aria-label="Chiudi i risultati">✕</button></div>' + (R.length ? R.map((r, k) => { const mt = /^(MT|MTS|PK|PKS|HLL|HLLS|PASS)$/.test(r.feature_code || ''); return `<button data-r="${k}"><b>${esc(r.name)}</b><small>${esc([r.admin2, r.admin1].filter(Boolean).join(', '))}${r.elevation != null ? ' · ' + r0(r.elevation) + ' m' : ''}${mt ? ' · ' + (r.feature_code === 'PASS' ? 'valico' : 'cima') : ''}</small></button>`; }).join('') : '<p>Nessun luogo trovato in Italia con questo nome.</p>');
+  } catch (e) { box.innerHTML = '<p>Ricerca non disponibile: controlla la connessione.</p>'; }
+}
+function pickResult(r) {
+  $('res').hidden = true; $('q').value = '';
+  const mt = /^(MT|MTS|PK|PKS|HLL|HLLS)$/.test(r.feature_code || ''), pass = r.feature_code === 'PASS';
+  openPoint({n: r.name, t: mt ? 'v' : pass ? 'r' : 'p', lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), el: (mt || pass) && r.elevation != null ? Math.round(r.elevation) : null, a: [r.admin2, r.admin1].filter(Boolean).join(', '), tmp: 1});
+}
+function locate() {
+  if (!navigator.geolocation) return toast('Posizione non disponibile su questo dispositivo');
+  toast('Cerco la tua posizione…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const c = pos.coords, alt = c.altitude != null && (c.altitudeAccuracy == null || c.altitudeAccuracy < 60) ? Math.round(c.altitude) : null;
+    openPoint({n: 'La mia posizione', t: alt != null && alt >= 1500 ? 'r' : 'p', lat: +c.latitude.toFixed(4), lon: +c.longitude.toFixed(4), el: alt, a: alt != null ? 'quota dal GPS' : 'quota del terreno', tmp: 1});
+  }, () => toast('Non ho il permesso di usare la posizione'), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+}
+function toggleFav(p) {
+  const k = S.fav.findIndex(f => f.lat === p.lat && f.lon === p.lon);
+  if (k >= 0) { S.fav.splice(k, 1); toast('Tolto dai miei punti'); }
+  else { S.fav.push({n: p.n === 'Punto sulla mappa' || p.n === 'La mia posizione' ? `${p.n} (${p.lat}, ${p.lon})` : p.n, t: p.t, lat: p.lat, lon: p.lon, el: p.el ?? null, a: p.a || '', i: p.i, cam: p.cam}); toast('Salvato nei miei punti'); }
+  save(); delete FC.mie; renderTabs();
+  if (S.tab === 'mie') show(false); else renderList();
+  if (sel) renderSheet();
+}
+
+/* ---------------------------------------------------------------- eventi */
+document.addEventListener('click', e => {
+  if (e.target.closest('#lpanel,#mleg,a[target=_blank],#sosd')) return;
+  const b = e.target.closest('button,[data-i]');
+  if (!b) { if (!e.target.closest('.srch')) $('res').hidden = true; return; }
+  if (b.dataset.lv) { S.lv = b.dataset.lv; save(); renderTop(); renderTabs(); renderList(); renderPins(false); renderUpd(); if (sel) { shTab = shTab === 'prof' && S.lv === 'p' ? 'tips' : shTab; loadDetail(sel).then(renderSheet); renderSheet(); } return; }
+  if (b.dataset.day) { S.day = +b.dataset.day; save(); renderTop(); renderTabs(); renderList(); renderPins(false); if (S.all) toggleAlerts(true); if (S.wind) drawWind(); legend(); if (sel) renderSheet(); return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; SHOWALL = false; save(); closeSheet(); show(true); return; }
+  if (b.dataset.st) { shTab = b.dataset.st; renderSheet(); return; }
+  if (b.dataset.r != null) return pickResult(search.R[+b.dataset.r]);
+  if (b.id === 'refresh') return refreshAll(true);
+  if (b.id === 'more') { SHOWALL = !SHOWALL; renderList(); if (!SHOWALL) $('stats').scrollIntoView({block: 'start'}); return; }
+  if (b.id === 'resx') { $('res').hidden = true; $('q').value = ''; return; }
+  if (b.id === 'retry') return loadDetail(sel, true).then(renderSheet);
+  const card = e.target.closest('.card');
+  if (card) {
+    const g = group(S.tab), i = +card.dataset.i, p = g.punti[i], act = b.dataset.act;
+    if (act === 'map') { $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); map.setView([p.lat, p.lon], 13); markers[i] && markers[i].openTooltip(); return; }
+    if (act === 'fav') return toggleFav(p);
+    return openPoint(p, i);
+  }
+});
+document.getElementById('tabbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const go = b.dataset.go;
+  if (go === 'gps') return locate();
+  if (go === 'cerca') { window.scrollTo({top: 0, behavior: 'smooth'}); setTimeout(() => $('q').focus(), 350); return; }
+  const el = {zone: $('tabs'), mappa: $('mapwrap'), elenco: $('stats')}[go];
+  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth'});
+});
+const tbSec = [['zone', 'tabs'], ['mappa', 'mapwrap'], ['elenco', 'stats']];
+function tbActive() {
+  let cur = 'cerca';
+  for (const [k, id] of tbSec) if ($(id).getBoundingClientRect().top < innerHeight * 0.45) cur = k;
+  if ($('list').getBoundingClientRect().top < innerHeight * 0.45) cur = 'elenco';
+  document.querySelectorAll('#tabbar [data-go]').forEach(b => b.setAttribute('aria-current', b.dataset.go === cur));
+}
+addEventListener('scroll', () => { if (!tbActive.r) tbActive.r = requestAnimationFrame(() => { tbActive.r = 0; tbActive(); }); }, {passive: true});
+tbActive();
+$('shx').onclick = () => closeSheet(); $('back').onclick = () => closeSheet(); $('shs').onclick = () => sel && toggleFav(sel);
+// Sul telefono la scheda si chiude anche trascinandola giù dalla testata.
+{ let y0 = null, dy = 0; const sh = $('sheet'), hd = sh.querySelector('.shd');
+  hd.addEventListener('touchstart', e => { if (sh.scrollTop <= 0) { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, {passive: true});
+  hd.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; }, {passive: true});
+  hd.addEventListener('touchend', () => { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) closeSheet(); y0 = null; }); }
+addEventListener('popstate', () => { if (location.hash !== '#scheda') closeSheet(true); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('sosd').hidden) $('sosd').hidden = true; else if (!$('lpanel').hidden) $('lpx').click(); else if (!$('res').hidden) $('res').hidden = true; else if (!$('sheet').hidden) closeSheet(); else if ($('mapwrap').classList.contains('fs')) $('zfs').click(); } });
+$('shb').addEventListener('change', e => {
+  const f = e.target.dataset.f, box = e.target.closest('.trip'); if (!f || !box) return;
+  const k = box.dataset.k, q = S.plan[k] = Object.assign({}, S.plan[k]);
+  q[f] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; save();
+  const y = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = y;
+});
+$('shb').addEventListener('click', e => {
+  if (e.target.id === 'msgcopy') copyText($('tripmsg').value, $('tripmsg'));
+  if (e.target.id === 'msgshare') { const t = $('tripmsg').value; if (navigator.share) navigator.share({text: t}).catch(() => {}); else copyText(t, $('tripmsg')); }
+  if (e.target.dataset.copy) copyText(e.target.dataset.copy);
+});
+$('shb').addEventListener('input', e => { if (e.target.id === 'tripmsg') { const a = $('msgwa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(e.target.value); } });
+$('shb').addEventListener('input', e => { if (e.target.id === 'prng') { shProf.i = +e.target.value; const y = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = y; $('prng').focus(); } });
+$('upd').addEventListener('change', e => { if (e.target.id === 'model') { S.model = e.target.value; save(); Object.keys(FC).forEach(k => delete FC[k]); refreshAll(true); } });
+$('tf').value = S.tf; $('sf').value = S.sf;
+$('tf').onchange = e => { S.tf = e.target.value; SHOWALL = false; save(); renderList(); };
+$('sf').onchange = e => { S.sf = e.target.value; save(); renderList(); };
+$('q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => search(e.target.value.trim()), 350); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && search.R && search.R[0] && !$('res').hidden) pickResult(search.R[0]); });
+$('gps').onclick = locate;
+$('sosopen').onclick = sos; $('sosx').onclick = () => { $('sosd').hidden = true; };
+$('sosd').addEventListener('click', e => { if (e.target.id === 'sosd') $('sosd').hidden = true; if (e.target.dataset.copy) copyText(e.target.dataset.copy); });
+$('bLay').onclick = () => { const o = $('lpanel').hidden; $('lpanel').hidden = !o; $('bLay').setAttribute('aria-expanded', o); };
+$('lpx').onclick = () => { $('lpanel').hidden = true; $('bLay').setAttribute('aria-expanded', false); $('bLay').focus(); };
+$('lpanel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.base) setBase(b.dataset.base);
+  const o = b.dataset.ov;
+  if (o === 'trails') toggleTrails(!S.trails);
+  if (o === 'quota' || o === 'slope') toggleTerrain(o, !S[o]);
+  if (o === 'wind') toggleWind(!S.wind);
+  if (o === 'radar') toggleRadar(!S.radar);
+  if (o === 'all') toggleAlerts(!S.all);
+  if (b.dataset.pm) { S.pm = b.dataset.pm; save(); renderPins(false); syncPanel(); }
+  e.stopPropagation();
+});
+['click', 'dblclick', 'wheel', 'touchstart', 'pointerdown', 'mousedown'].forEach(ev => { $('lpanel').addEventListener(ev, e => e.stopPropagation()); $('mleg').addEventListener(ev, e => e.stopPropagation()); });
+$('mleg').addEventListener('click', e => {
+  if (e.target.id === 'legx' || e.target.id === 'legopen') { legend.min = e.target.id === 'legx'; legend(); return; }
+  if (e.target.id !== 'rplay') return;
+  if (radarPlay) { clearInterval(radarPlay); radarPlay = null; showFrame(radarFrames.length - 1); }
+  else { showFrame(0); radarPlay = setInterval(() => { showFrame(radarIdx + 1); if (radarIdx === radarFrames.length - 1) { clearInterval(radarPlay); radarPlay = null; legend(); } }, 650); }
+  legend();
+});
+$('zin').onclick = () => map.zoomIn(); $('zout').onclick = () => map.zoomOut();
+$('zall').onclick = () => renderPins(true);
+$('zfs').onclick = () => { const fs = $('mapwrap').classList.toggle('fs'); document.body.classList.toggle('fsmap', fs); $('zfs').setAttribute('aria-label', fs ? 'Chiudi lo schermo intero' : 'Mappa a schermo intero'); $('zfs').innerHTML = fs ? '✕' : FSICO; setTimeout(() => map.invalidateSize(), 50); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+function tick() {
+  const F = FC[S.tab];
+  if (document.hidden) return;
+  if (!F || F.off || F.err || Date.now() - (F.t || 0) > 15 * 60e3) refreshAll(true);
+  else renderUpd();
+  if (S.radar && radarFrames.length && !radarPlay && Date.now() / 1000 - radarFrames[radarFrames.length - 1].t > 12 * 60) toggleRadar(true);
+  if (S.wind && Date.now() - windT > 15 * 60e3) windGrid(true);
+}
+setInterval(tick, 60e3);
+
+/* ---------------------------------------------------------------- avvio */
+(async function start() {
+  if (new URLSearchParams(location.search).get('tv') === '1') document.body.classList.add('tv');
+  if (location.hash === '#scheda') history.replaceState(null, '', location.pathname + location.search);
+  renderTop();
+  initMap();
+  try { GROUPS = (await getJSON('punti.json')).j.gruppi; } catch (e) { $('list').innerHTML = '<div class="empty">Non riesco a leggere l\'elenco dei luoghi. Riapri l\'app con la rete attiva.</div>'; return; }
+  if (!allGroups().some(g => g.id === S.tab)) S.tab = 'sib';
+  getJSON('dati/allerte.json').then(r => { ALR = r.j; renderList(); if (S.all) toggleAlerts(true); }).catch(() => {});
+  getJSON('dati/stato.json').then(r => { const s = r.j; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});
+  if (S.base === 'str') setBase('str');
+  syncPanel();
+  if (S.radar) toggleRadar(true);
+  if (S.trails) toggleTrails(true);
+  if (S.quota) toggleTerrain('quota', true);
+  if (S.slope) toggleTerrain('slope', true);
+  if (S.wind) toggleWind(true);
+  await show(true);
+})();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+{
+ "nota": "Punti del Taccuino di Montagna. t: v = vetta, r = rifugio, valico o lago, p = paese o base, c = città. el = quota in metri usata per le previsioni (vuota = quota del terreno). Le vette vengono ricontrollate ogni settimana dall'automazione 'Controlla Taccuino di Montagna'. cam = pagine delle webcam (si aprono nel browser; il controllo del lunedì verifica che rispondano).",
+ "gruppi": [
+  {
+   "id": "sib",
+   "nome": "Sibillini",
+   "sotto": "Parco nazionale",
+   "c": "#3b7ea8",
+   "punti": [
+    {
+     "n": "Monte Vettore",
+     "t": "v",
+     "el": 2476,
+     "lat": 42.8208,
+     "lon": 13.2675,
+     "a": "Montemonaco · Norcia",
+     "i": "La vetta più alta dei Sibillini e delle Marche. Via normale da Forca di Presta passando per il Rifugio Zilioli.",
+     "cam": [
+      {
+       "n": "Webcam attorno a Forca di Presta (Windfinder)",
+       "u": "https://www.windfinder.com/webcams/forca_di_presta"
+      }
+     ]
+    },
+    {
+     "n": "Cima del Redentore",
+     "t": "v",
+     "el": 2449,
+     "lat": 42.8303,
+     "lon": 13.2539,
+     "a": "Cresta del Vettore"
+    },
+    {
+     "n": "Pizzo del Diavolo",
+     "t": "v",
+     "el": 2410,
+     "lat": 42.8325,
+     "lon": 13.2667,
+     "a": "Cresta del Vettore"
+    },
+    {
+     "n": "Lago di Pilato",
+     "t": "r",
+     "el": 1940,
+     "lat": 42.8264,
+     "lon": 13.2603,
+     "a": "Sotto il Vettore",
+     "i": "Piccolo lago glaciale chiuso tra le cime del Vettore: a fine estate può ridursi a due pozze."
+    },
+    {
+     "n": "Rifugio Zilioli",
+     "t": "r",
+     "el": 2240,
+     "lat": 42.8139,
+     "lon": 13.2633,
+     "a": "Forca delle Ciaule"
+    },
+    {
+     "n": "Forca di Presta",
+     "t": "r",
+     "el": 1550,
+     "lat": 42.7908,
+     "lon": 13.2711,
+     "a": "Partenza per il Vettore",
+     "cam": [
+      {
+       "n": "Webcam della zona (Windfinder)",
+       "u": "https://www.windfinder.com/webcams/forca_di_presta"
+      }
+     ]
+    },
+    {
+     "n": "Castelluccio di Norcia",
+     "t": "p",
+     "lat": 42.8283,
+     "lon": 13.2069,
+     "a": "Piano Grande",
+     "i": "Piana carsica a 1452 m: nelle notti serene il freddo ristagna sul fondo e può fare più freddo che in quota.",
+     "cam": [
+      {
+       "n": "Pian Grande (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/umbria/perugia/castelluccio-di-norcia.html"
+      }
+     ]
+    },
+    {
+     "n": "Monte Argentella",
+     "t": "v",
+     "el": 2200,
+     "lat": 42.8597,
+     "lon": 13.2322,
+     "a": "Cresta centrale"
+    },
+    {
+     "n": "Monte Porche",
+     "t": "v",
+     "el": 2233,
+     "lat": 42.8711,
+     "lon": 13.2392,
+     "a": "Cresta centrale"
+    },
+    {
+     "n": "Monte Sibilla",
+     "t": "v",
+     "el": 2173,
+     "lat": 42.8961,
+     "lon": 13.2583,
+     "a": "Montemonaco"
+    },
+    {
+     "n": "Monte Priora",
+     "t": "v",
+     "el": 2332,
+     "lat": 42.9558,
+     "lon": 13.2953,
+     "a": "Pizzo della Regina"
+    },
+    {
+     "n": "Pizzo Berro",
+     "t": "v",
+     "el": 2259,
+     "lat": 42.9472,
+     "lon": 13.2689,
+     "a": "Gruppo del Bove"
+    },
+    {
+     "n": "Monte Bove Nord",
+     "t": "v",
+     "el": 2112,
+     "lat": 42.9303,
+     "lon": 13.2003,
+     "a": "Ussita",
+     "cam": [
+      {
+       "n": "Frontignano, sotto il Bove (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/frontignano.html"
+      }
+     ]
+    },
+    {
+     "n": "Rifugio del Fargno",
+     "t": "r",
+     "el": 1811,
+     "lat": 42.9675,
+     "lon": 13.2564,
+     "a": "Forcella del Fargno"
+    },
+    {
+     "n": "Monte Castel Manardo",
+     "t": "v",
+     "el": 1917,
+     "lat": 42.9906,
+     "lon": 13.2758,
+     "a": "Amandola",
+     "cam": [
+      {
+       "n": "Bolognola, verso il Castel Manardo (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/bolognola-monte-castelmanardo.html"
+      }
+     ]
+    },
+    {
+     "n": "Forca Canapine",
+     "t": "r",
+     "el": 1541,
+     "lat": 42.7586,
+     "lon": 13.2081,
+     "a": "Norcia · Arquata"
+    },
+    {
+     "n": "Frontignano",
+     "t": "p",
+     "lat": 42.9294,
+     "lon": 13.1756,
+     "a": "Ussita",
+     "cam": [
+      {
+       "n": "Skiarea Frontignano 360 (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/frontignano.html"
+      },
+      {
+       "n": "Le Saliere, 1551 m (Skiresort.info)",
+       "u": "https://www.skiresort.info/ski-resort/frontignano-360-ussita/webcams/wcn62317"
+      }
+     ]
+    },
+    {
+     "n": "Montemonaco",
+     "t": "p",
+     "lat": 42.8989,
+     "lon": 13.3269,
+     "a": "Versante marchigiano"
+    },
+    {
+     "n": "Visso",
+     "t": "p",
+     "lat": 42.9306,
+     "lon": 13.0883,
+     "a": "Valnerina"
+    },
+    {
+     "n": "Norcia",
+     "t": "p",
+     "lat": 42.7925,
+     "lon": 13.0931,
+     "a": "Valnerina",
+     "cam": [
+      {
+       "n": "Piazza San Benedetto (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/umbria/perugia/norcia.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "nome": "Appennino",
+   "sotto": "Dal Cimone alla Majella",
+   "c": "#6f8052",
+   "punti": [
+    {
+     "n": "Corno Grande",
+     "t": "v",
+     "el": 2912,
+     "lat": 42.4692,
+     "lon": 13.5658,
+     "a": "Gran Sasso",
+     "cam": [
+      {
+       "n": "Campo Imperatore (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/abruzzo/laquila/campo-imperatore.html"
+      }
+     ]
+    },
+    {
+     "n": "Campo Imperatore",
+     "t": "r",
+     "el": 2130,
+     "lat": 42.4428,
+     "lon": 13.5583,
+     "a": "Gran Sasso",
+     "cam": [
+      {
+       "n": "Campo Imperatore (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/abruzzo/laquila/campo-imperatore.html"
+      },
+      {
+       "n": "Tutte le webcam di Campo Imperatore (Skiresort.info)",
+       "u": "https://www.skiresort.info/ski-resort/gran-sasso-campo-imperatore/webcams"
+      }
+     ]
+    },
+    {
+     "n": "Monte Amaro",
+     "t": "v",
+     "el": 2793,
+     "lat": 42.0858,
+     "lon": 14.0861,
+     "a": "Majella",
+     "cam": [
+      {
+       "n": "Campo di Giove, verso la Majella (Windy)",
+       "u": "https://www.windy.com/webcams/1793916789"
+      }
+     ]
+    },
+    {
+     "n": "Monte Velino",
+     "t": "v",
+     "el": 2486,
+     "lat": 42.15,
+     "lon": 13.3836,
+     "a": "Velino-Sirente",
+     "cam": [
+      {
+       "n": "Campo Felice, vicino al Velino (Windy)",
+       "u": "https://www.windy.com/webcams/1793901942"
+      }
+     ]
+    },
+    {
+     "n": "Monte Gorzano",
+     "t": "v",
+     "el": 2458,
+     "lat": 42.6131,
+     "lon": 13.3967,
+     "a": "Monti della Laga"
+    },
+    {
+     "n": "Monte Terminillo",
+     "t": "v",
+     "el": 2217,
+     "lat": 42.4706,
+     "lon": 12.9886,
+     "a": "Rieti",
+     "cam": [
+      {
+       "n": "Webcam del Terminillo (Skiresort.info)",
+       "u": "https://www.skiresort.info/ski-resort/monte-terminillo/webcams"
+      },
+      {
+       "n": "Webcam della zona (Windfinder)",
+       "u": "https://www.windfinder.com/webcams/monte_terminillo"
+      }
+     ]
+    },
+    {
+     "n": "Monte Miletto",
+     "t": "v",
+     "el": 2050,
+     "lat": 41.4583,
+     "lon": 14.3647,
+     "a": "Matese"
+    },
+    {
+     "n": "Monte Catria",
+     "t": "v",
+     "el": 1701,
+     "lat": 43.4686,
+     "lon": 12.6969,
+     "a": "Appennino umbro-marchigiano"
+    },
+    {
+     "n": "Monte Amiata",
+     "t": "v",
+     "el": 1738,
+     "lat": 42.8875,
+     "lon": 11.6236,
+     "a": "Toscana"
+    },
+    {
+     "n": "Monte Pisanino",
+     "t": "v",
+     "el": 1946,
+     "lat": 44.1328,
+     "lon": 10.2186,
+     "a": "Alpi Apuane"
+    },
+    {
+     "n": "Monte Cimone",
+     "t": "v",
+     "el": 2165,
+     "lat": 44.1933,
+     "lon": 10.7006,
+     "a": "Appennino emiliano",
+     "cam": [
+      {
+       "n": "Passo del Lupo, verso il Cimone (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/emilia-romagna/modena/monte-cimone.html"
+      },
+      {
+       "n": "Vesale di Sestola (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/emilia-romagna/modena/vesale-di-sestola-cimone.html"
+      }
+     ]
+    },
+    {
+     "n": "Corno alle Scale",
+     "t": "v",
+     "el": 1945,
+     "lat": 44.1194,
+     "lon": 10.8333,
+     "a": "Appennino bolognese"
+    }
+   ]
+  },
+  {
+   "id": "alp",
+   "nome": "Alpi e Dolomiti",
+   "sotto": "Dal Monviso alle Tre Cime",
+   "c": "#5c7189",
+   "punti": [
+    {
+     "n": "Monte Bianco",
+     "t": "v",
+     "el": 4806,
+     "lat": 45.8326,
+     "lon": 6.8652,
+     "a": "Valle d'Aosta",
+     "cam": [
+      {
+       "n": "Courmayeur, Punta Helbronner (Skiresort.info)",
+       "u": "https://www.skiresort.info/ski-resort/monte-bianco-courmayeur/webcams"
+      },
+      {
+       "n": "Plan Checrouit e Monte Bianco (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/valle-daosta/aosta/courmayeur-monte-bianco.html"
+      }
+     ]
+    },
+    {
+     "n": "Punta Gnifetti",
+     "t": "v",
+     "el": 4554,
+     "lat": 45.9269,
+     "lon": 7.8767,
+     "a": "Monte Rosa"
+    },
+    {
+     "n": "Cervino",
+     "t": "v",
+     "el": 4478,
+     "lat": 45.9763,
+     "lon": 7.6586,
+     "a": "Valtournenche"
+    },
+    {
+     "n": "Gran Paradiso",
+     "t": "v",
+     "el": 4061,
+     "lat": 45.5181,
+     "lon": 7.2664,
+     "a": "Valle d'Aosta"
+    },
+    {
+     "n": "Monviso",
+     "t": "v",
+     "el": 3841,
+     "lat": 44.6672,
+     "lon": 7.0903,
+     "a": "Alpi Cozie"
+    },
+    {
+     "n": "Ortles",
+     "t": "v",
+     "el": 3905,
+     "lat": 46.5089,
+     "lon": 10.5442,
+     "a": "Alto Adige"
+    },
+    {
+     "n": "Adamello",
+     "t": "v",
+     "el": 3539,
+     "lat": 46.1553,
+     "lon": 10.4958,
+     "a": "Lombardia · Trentino"
+    },
+    {
+     "n": "Grigna Settentrionale",
+     "t": "v",
+     "el": 2410,
+     "lat": 45.9539,
+     "lon": 9.3889,
+     "a": "Lecco"
+    },
+    {
+     "n": "Monte Baldo",
+     "t": "v",
+     "el": 2218,
+     "lat": 45.7372,
+     "lon": 10.8564,
+     "a": "Cima Valdritta"
+    },
+    {
+     "n": "Marmolada",
+     "t": "v",
+     "el": 3343,
+     "lat": 46.4344,
+     "lon": 11.8508,
+     "a": "Punta Penia",
+     "cam": [
+      {
+       "n": "Ghiacciaio da Passo Padon (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/veneto/belluno/marmolada-dolomiti.html"
+      }
+     ]
+    },
+    {
+     "n": "Piz Boè",
+     "t": "v",
+     "el": 3152,
+     "lat": 46.5089,
+     "lon": 11.8292,
+     "a": "Gruppo del Sella",
+     "cam": [
+      {
+       "n": "Passo Pordoi (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/veneto/belluno/passo-pordoi.html"
+      },
+      {
+       "n": "Webcam ufficiali Val di Fassa (Sass Pordoi)",
+       "u": "https://fassa.com/en/weather-and-webcam/webcam"
+      }
+     ]
+    },
+    {
+     "n": "Sassolungo",
+     "t": "v",
+     "el": 3181,
+     "lat": 46.5208,
+     "lon": 11.7317,
+     "a": "Val Gardena",
+     "cam": [
+      {
+       "n": "Webcam ufficiali Val di Fassa (Col Rodella)",
+       "u": "https://fassa.com/en/weather-and-webcam/webcam"
+      }
+     ]
+    },
+    {
+     "n": "Rifugio Auronzo",
+     "t": "r",
+     "el": 2320,
+     "lat": 46.6125,
+     "lon": 12.2953,
+     "a": "Tre Cime di Lavaredo",
+     "cam": [
+      {
+       "n": "Misurina e Tre Cime (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/veneto/belluno/misurina-le-tre-cime-di-lavaredo.html"
+      },
+      {
+       "n": "Webcam ufficiali Tre Cime Dolomiti",
+       "u": "https://www.dreizinnen.com/en/webcams"
+      }
+     ]
+    },
+    {
+     "n": "Cortina d'Ampezzo",
+     "t": "p",
+     "lat": 46.5405,
+     "lon": 12.1357,
+     "a": "Dolomiti",
+     "cam": [
+      {
+       "n": "Cinque Torri (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/veneto/belluno/cortina-d-ampezzo.html"
+      },
+      {
+       "n": "Webcam ufficiali di Cortina",
+       "u": "https://cortina.dolomiti.org/en/summer/info/webcam"
+      }
+     ]
+    },
+    {
+     "n": "Courmayeur",
+     "t": "p",
+     "lat": 45.7969,
+     "lon": 6.969,
+     "a": "Valle d'Aosta",
+     "cam": [
+      {
+       "n": "Plan Checrouit e Monte Bianco (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/valle-daosta/aosta/courmayeur-monte-bianco.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sud",
+   "nome": "Sud e isole",
+   "sotto": "Dal Pollino all'Etna",
+   "c": "#a3743f",
+   "punti": [
+    {
+     "n": "Etna, crateri sommitali",
+     "t": "v",
+     "el": 3300,
+     "lat": 37.751,
+     "lon": 14.9934,
+     "a": "Catania",
+     "i": "Quota indicativa: la cima cambia con le eruzioni. L'accesso alla zona sommitale è regolato da ordinanze che cambiano con l'attività del vulcano: informati prima di salire.",
+     "cam": [
+      {
+       "n": "Crateri sommitali (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/sicilia/catania/vulcano-etna-crateri.html"
+      },
+      {
+       "n": "Etna dal Rifugio Sapienza (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/sicilia/catania/etna-piazzale-rifugio-sapienza.html"
+      }
+     ]
+    },
+    {
+     "n": "Rifugio Sapienza",
+     "t": "r",
+     "el": 1910,
+     "lat": 37.6997,
+     "lon": 14.9997,
+     "a": "Etna sud",
+     "cam": [
+      {
+       "n": "Piazzale Rifugio Sapienza (SkylineWebcams)",
+       "u": "https://www.skylinewebcams.com/webcam/italia/sicilia/catania/etna-piazzale-rifugio-sapienza.html"
+      }
+     ]
+    },
+    {
+     "n": "Pizzo Carbonara",
+     "t": "v",
+     "el": 1979,
+     "lat": 37.8908,
+     "lon": 14.0428,
+     "a": "Madonie"
+    },
+    {
+     "n": "Serra Dolcedorme",
+     "t": "v",
+     "el": 2267,
+     "lat": 39.8889,
+     "lon": 16.2136,
+     "a": "Pollino"
+    },
+    {
+     "n": "Monte Pollino",
+     "t": "v",
+     "el": 2248,
+     "lat": 39.9058,
+     "lon": 16.1906,
+     "a": "Pollino"
+    },
+    {
+     "n": "Botte Donato",
+     "t": "v",
+     "el": 1928,
+     "lat": 39.2869,
+     "lon": 16.4483,
+     "a": "Sila"
+    },
+    {
+     "n": "Montalto",
+     "t": "v",
+     "el": 1955,
+     "lat": 38.1597,
+     "lon": 15.9172,
+     "a": "Aspromonte"
+    },
+    {
+     "n": "Monte Cervati",
+     "t": "v",
+     "el": 1898,
+     "lat": 40.2814,
+     "lon": 15.4842,
+     "a": "Cilento"
+    },
+    {
+     "n": "Vesuvio",
+     "t": "v",
+     "el": 1281,
+     "lat": 40.8214,
+     "lon": 14.4261,
+     "a": "Napoli"
+    },
+    {
+     "n": "Punta La Marmora",
+     "t": "v",
+     "el": 1834,
+     "lat": 39.9864,
+     "lon": 9.325,
+     "a": "Gennargentu"
+    },
+    {
+     "n": "Monte Limbara",
+     "t": "v",
+     "el": 1359,
+     "lat": 40.85,
+     "lon": 9.1667,
+     "a": "Gallura"
+    }
+   ]
+  },
+  {
+   "id": "ita",
+   "nome": "Italia",
+   "sotto": "Le città",
+   "c": "#4f8789",
+   "punti": [
+    {
+     "n": "Roma",
+     "t": "c",
+     "lat": 41.9028,
+     "lon": 12.4964,
+     "a": "Lazio"
+    },
+    {
+     "n": "Milano",
+     "t": "c",
+     "lat": 45.4642,
+     "lon": 9.19,
+     "a": "Lombardia"
+    },
+    {
+     "n": "Napoli",
+     "t": "c",
+     "lat": 40.8518,
+     "lon": 14.2681,
+     "a": "Campania"
+    },
+    {
+     "n": "Torino",
+     "t": "c",
+     "lat": 45.0703,
+     "lon": 7.6869,
+     "a": "Piemonte"
+    },
+    {
+     "n": "Venezia",
+     "t": "c",
+     "lat": 45.4408,
+     "lon": 12.3155,
+     "a": "Veneto"
+    },
+    {
+     "n": "Trieste",
+     "t": "c",
+     "lat": 45.6495,
+     "lon": 13.7768,
+     "a": "Friuli Venezia Giulia"
+    },
+    {
+     "n": "Trento",
+     "t": "c",
+     "lat": 46.0748,
+     "lon": 11.1217,
+     "a": "Trentino"
+    },
+    {
+     "n": "Aosta",
+     "t": "c",
+     "lat": 45.737,
+     "lon": 7.3201,
+     "a": "Valle d'Aosta"
+    },
+    {
+     "n": "Genova",
+     "t": "c",
+     "lat": 44.4056,
+     "lon": 8.9463,
+     "a": "Liguria"
+    },
+    {
+     "n": "Bologna",
+     "t": "c",
+     "lat": 44.4949,
+     "lon": 11.3426,
+     "a": "Emilia-Romagna"
+    },
+    {
+     "n": "Firenze",
+     "t": "c",
+     "lat": 43.7696,
+     "lon": 11.2558,
+     "a": "Toscana"
+    },
+    {
+     "n": "Perugia",
+     "t": "c",
+     "lat": 43.1107,
+     "lon": 12.3908,
+     "a": "Umbria"
+    },
+    {
+     "n": "Ancona",
+     "t": "c",
+     "lat": 43.6158,
+     "lon": 13.5189,
+     "a": "Marche"
+    },
+    {
+     "n": "Ascoli Piceno",
+     "t": "c",
+     "lat": 42.854,
+     "lon": 13.5745,
+     "a": "Marche"
+    },
+    {
+     "n": "L'Aquila",
+     "t": "c",
+     "lat": 42.3498,
+     "lon": 13.3995,
+     "a": "Abruzzo"
+    },
+    {
+     "n": "Campobasso",
+     "t": "c",
+     "lat": 41.5603,
+     "lon": 14.6627,
+     "a": "Molise"
+    },
+    {
+     "n": "Bari",
+     "t": "c",
+     "lat": 41.1171,
+     "lon": 16.8719,
+     "a": "Puglia"
+    },
+    {
+     "n": "Potenza",
+     "t": "c",
+     "lat": 40.6404,
+     "lon": 15.8056,
+     "a": "Basilicata"
+    },
+    {
+     "n": "Catanzaro",
+     "t": "c",
+     "lat": 38.9098,
+     "lon": 16.5877,
+     "a": "Calabria"
+    },
+    {
+     "n": "Palermo",
+     "t": "c",
+     "lat": 38.1157,
+     "lon": 13.3615,
+     "a": "Sicilia"
+    },
+    {
+     "n": "Cagliari",
+     "t": "c",
+     "lat": 39.2238,
+     "lon": 9.1217,
+     "a": "Sardegna"
+    }
+   ]
+  }
+ ]
+}

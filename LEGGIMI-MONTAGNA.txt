@@ -1,0 +1,25 @@
+TACCUINO DI MONTAGNA - come metterlo online in un repository GitHub tutto suo
+(nessuna chiave API: Open-Meteo, Protezione Civile, RainViewer, Waymarked Trails, Terrain Tiles AWS e le carte sono tutti liberi)
+
+1. Il repository deve essere pubblico (GitHub Pages gratuito funziona solo con quelli pubblici).
+
+2. Carica (Add file -> Upload files), mantenendo le cartelle:
+   - il file      index.html          (apre l'app anche dall'indirizzo principale)
+   - la cartella  montagna/           (l'app)
+   - la cartella  tools/              (automazioni: allerte e controllo settimanale)
+   - la cartella  android-montagna/   (il contenitore Android, serve solo per l'APK)
+   I tre file di .github/workflows/ si creano a parte: Add file -> Create new file, nome
+   .github/workflows/NOMEFILE.yml, incolla il contenuto, Commit changes.
+
+3. Settings -> Pages -> "Deploy from a branch" -> branch main, cartella / (root) -> Save.
+   Dopo 1-3 minuti l'app e' online a:  https://NOME.github.io/REPOSITORY/
+
+4. Settings -> Actions -> General -> "Workflow permissions" -> "Read and write permissions" -> Save.
+   Serve alle automazioni per salvare allerte e controlli nel repository.
+
+5. Actions -> "Controlla Taccuino di Montagna" -> Run workflow, poi lo stesso con "Allerte Taccuino di Montagna".
+   Da li' in poi partono da sole: allerte ogni 2 ore, controllo ogni lunedi'.
+   Le previsioni meteo non hanno bisogno di automazioni: l'app le scarica in tempo reale ogni 15 minuti.
+
+6. APK (facoltativo): Actions -> "Crea l'APK Montagna" -> Run workflow. Dopo qualche minuto e' in:
+   https://github.com/NOME/REPOSITORY/releases/download/montagna-apk/Taccuino-di-Montagna.apk
