@@ -18,3 +18,7 @@
 - Se il servizio non risponde, le probabilità spariscono e il resto della scheda funziona come prima.
 - Il controllo del lunedì trova i nomi dei modelli accettati e li salva in dati/stato.json (campo "ensemble").
 - Service worker montagna-2.0: le probabilità restano disponibili anche offline (ultima copia).
+
+## 2.0.1 — Controllo più furbo
+- Il controllo settimanale si ferma dopo circa 12 minuti, salva e riprende al giro dopo (workflow fino a 45 minuti).
+- Prima del controllo sul terreno, ogni luogo viene cercato per nome su OpenStreetMap entro 8 km (senza chiave): se lo trova come vetta, passo, lago o rifugio, ne prende la posizione. Poi il modello del terreno affina la cima.

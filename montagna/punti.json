@@ -26,10 +26,9 @@
      "n": "Cima del Redentore",
      "t": "v",
      "el": 2449,
-     "lat": 42.8268,
+     "lat": 42.8303,
      "lon": 13.2539,
-     "a": "Cresta del Vettore",
-     "ok": "2026-12-05"
+     "a": "Cresta del Vettore"
     },
     {
      "n": "Pizzo del Diavolo",
@@ -54,8 +53,7 @@
      "el": 2240,
      "lat": 42.8139,
      "lon": 13.2633,
-     "a": "Forca delle Ciaule",
-     "ok": "2026-12-05"
+     "a": "Forca delle Ciaule"
     },
     {
      "n": "Forca di Presta",
@@ -105,10 +103,9 @@
      "n": "Monte Sibilla",
      "t": "v",
      "el": 2173,
-     "lat": 42.8996,
-     "lon": 13.2631,
-     "a": "Montemonaco",
-     "ok": "2026-12-05"
+     "lat": 42.8961,
+     "lon": 13.2583,
+     "a": "Montemonaco"
     },
     {
      "n": "Monte Priora",
@@ -130,16 +127,15 @@
      "n": "Monte Bove Nord",
      "t": "v",
      "el": 2112,
-     "lat": 42.9268,
-     "lon": 13.1987,
+     "lat": 42.9303,
+     "lon": 13.2003,
      "a": "Ussita",
      "cam": [
       {
        "n": "Frontignano, sotto il Bove (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/frontignano.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Rifugio del Fargno",
@@ -147,8 +143,7 @@
      "el": 1811,
      "lat": 42.9675,
      "lon": 13.2564,
-     "a": "Forcella del Fargno",
-     "ok": "2026-12-05"
+     "a": "Forcella del Fargno"
     },
     {
      "n": "Monte Castel Manardo",
@@ -170,8 +165,7 @@
      "el": 1541,
      "lat": 42.7586,
      "lon": 13.2081,
-     "a": "Norcia · Arquata",
-     "ok": "2026-12-05"
+     "a": "Norcia · Arquata"
     },
     {
      "n": "Frontignano",
@@ -237,8 +231,7 @@
        "n": "Campo Imperatore (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/abruzzo/laquila/campo-imperatore.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Campo Imperatore",
@@ -256,47 +249,43 @@
        "n": "Tutte le webcam di Campo Imperatore (Skiresort.info)",
        "u": "https://www.skiresort.info/ski-resort/gran-sasso-campo-imperatore/webcams"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Monte Amaro",
      "t": "v",
      "el": 2793,
      "lat": 42.0858,
-     "lon": 14.0877,
+     "lon": 14.0861,
      "a": "Majella",
      "cam": [
       {
        "n": "Campo di Giove, verso la Majella (Windy)",
        "u": "https://www.windy.com/webcams/1793916789"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Monte Velino",
      "t": "v",
      "el": 2486,
-     "lat": 42.1465,
-     "lon": 13.382,
+     "lat": 42.15,
+     "lon": 13.3836,
      "a": "Velino-Sirente",
      "cam": [
       {
        "n": "Campo Felice, vicino al Velino (Windy)",
        "u": "https://www.windy.com/webcams/1793901942"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Monte Gorzano",
      "t": "v",
      "el": 2458,
-     "lat": 42.6166,
+     "lat": 42.6131,
      "lon": 13.3967,
-     "a": "Monti della Laga",
-     "ok": "2026-12-05"
+     "a": "Monti della Laga"
     },
     {
      "n": "Monte Terminillo",
@@ -337,9 +326,8 @@
      "t": "v",
      "el": 1738,
      "lat": 42.8875,
-     "lon": 11.6252,
-     "a": "Toscana",
-     "ok": "2026-12-05"
+     "lon": 11.6236,
+     "a": "Toscana"
     },
     {
      "n": "Monte Pisanino",
@@ -365,17 +353,15 @@
        "n": "Vesale di Sestola (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/emilia-romagna/modena/vesale-di-sestola-cimone.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Corno alle Scale",
      "t": "v",
      "el": 1945,
      "lat": 44.1194,
-     "lon": 10.83,
-     "a": "Appennino bolognese",
-     "ok": "2026-12-05"
+     "lon": 10.8333,
+     "a": "Appennino bolognese"
     }
    ]
   },
@@ -401,8 +387,7 @@
        "n": "Plan Checrouit e Monte Bianco (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/valle-daosta/aosta/courmayeur-monte-bianco.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Punta Gnifetti",
@@ -410,8 +395,7 @@
      "el": 4554,
      "lat": 45.9269,
      "lon": 7.8767,
-     "a": "Monte Rosa",
-     "ok": "2026-12-05"
+     "a": "Monte Rosa"
     },
     {
      "n": "Cervino",
@@ -426,9 +410,8 @@
      "t": "v",
      "el": 4061,
      "lat": 45.5181,
-     "lon": 7.2681,
-     "a": "Valle d'Aosta",
-     "ok": "2026-12-05"
+     "lon": 7.2664,
+     "a": "Valle d'Aosta"
     },
     {
      "n": "Monviso",
@@ -442,28 +425,25 @@
      "n": "Ortles",
      "t": "v",
      "el": 3905,
-     "lat": 46.5077,
+     "lat": 46.5089,
      "lon": 10.5442,
-     "a": "Alto Adige",
-     "ok": "2026-12-05"
+     "a": "Alto Adige"
     },
     {
      "n": "Adamello",
      "t": "v",
      "el": 3539,
      "lat": 46.1553,
-     "lon": 10.4975,
-     "a": "Lombardia · Trentino",
-     "ok": "2026-12-05"
+     "lon": 10.4958,
+     "a": "Lombardia · Trentino"
     },
     {
      "n": "Grigna Settentrionale",
      "t": "v",
      "el": 2410,
-     "lat": 45.9527,
+     "lat": 45.9539,
      "lon": 9.3889,
-     "a": "Lecco",
-     "ok": "2026-12-05"
+     "a": "Lecco"
     },
     {
      "n": "Monte Baldo",
@@ -485,14 +465,13 @@
        "n": "Ghiacciaio da Passo Padon (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/veneto/belluno/marmolada-dolomiti.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Piz Boè",
      "t": "v",
      "el": 3152,
-     "lat": 46.5077,
+     "lat": 46.5089,
      "lon": 11.8292,
      "a": "Gruppo del Sella",
      "cam": [
@@ -504,23 +483,21 @@
        "n": "Webcam ufficiali Val di Fassa (Sass Pordoi)",
        "u": "https://fassa.com/en/weather-and-webcam/webcam"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Sassolungo",
      "t": "v",
      "el": 3181,
-     "lat": 46.5243,
-     "lon": 11.7351,
+     "lat": 46.5208,
+     "lon": 11.7317,
      "a": "Val Gardena",
      "cam": [
       {
        "n": "Webcam ufficiali Val di Fassa (Col Rodella)",
        "u": "https://fassa.com/en/weather-and-webcam/webcam"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Rifugio Auronzo",
@@ -538,8 +515,7 @@
        "n": "Webcam ufficiali Tre Cime Dolomiti",
        "u": "https://www.dreizinnen.com/en/webcams"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Cortina d'Ampezzo",
@@ -583,7 +559,7 @@
      "n": "Etna, crateri sommitali",
      "t": "v",
      "el": 3300,
-     "lat": 37.7522,
+     "lat": 37.751,
      "lon": 14.9934,
      "a": "Catania",
      "i": "Quota indicativa: la cima cambia con le eruzioni. L'accesso alla zona sommitale è regolato da ordinanze che cambiano con l'attività del vulcano: informati prima di salire.",
@@ -596,8 +572,7 @@
        "n": "Etna dal Rifugio Sapienza (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/sicilia/catania/etna-piazzale-rifugio-sapienza.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Rifugio Sapienza",
@@ -611,8 +586,7 @@
        "n": "Piazzale Rifugio Sapienza (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/sicilia/catania/etna-piazzale-rifugio-sapienza.html"
       }
-     ],
-     "ok": "2026-12-05"
+     ]
     },
     {
      "n": "Pizzo Carbonara",
@@ -634,64 +608,57 @@
      "n": "Monte Pollino",
      "t": "v",
      "el": 2248,
-     "lat": 39.907,
-     "lon": 16.1891,
-     "a": "Pollino",
-     "ok": "2026-12-05"
+     "lat": 39.9058,
+     "lon": 16.1906,
+     "a": "Pollino"
     },
     {
      "n": "Botte Donato",
      "t": "v",
      "el": 1928,
-     "lat": 39.2834,
-     "lon": 16.4468,
-     "a": "Sila",
-     "ok": "2026-12-05"
+     "lat": 39.2869,
+     "lon": 16.4483,
+     "a": "Sila"
     },
     {
      "n": "Montalto",
      "t": "v",
      "el": 1955,
-     "lat": 38.1585,
-     "lon": 15.9202,
-     "a": "Aspromonte",
-     "ok": "2026-12-05"
+     "lat": 38.1597,
+     "lon": 15.9172,
+     "a": "Aspromonte"
     },
     {
      "n": "Monte Cervati",
      "t": "v",
      "el": 1898,
-     "lat": 40.2826,
-     "lon": 15.4888,
-     "a": "Cilento",
-     "ok": "2026-12-05"
+     "lat": 40.2814,
+     "lon": 15.4842,
+     "a": "Cilento"
     },
     {
      "n": "Vesuvio",
      "t": "v",
      "el": 1281,
      "lat": 40.8214,
-     "lon": 14.4292,
-     "a": "Napoli",
-     "ok": "2026-12-05"
+     "lon": 14.4261,
+     "a": "Napoli"
     },
     {
      "n": "Punta La Marmora",
      "t": "v",
      "el": 1834,
-     "lat": 39.9876,
+     "lat": 39.9864,
      "lon": 9.325,
-     "a": "Gennargentu",
-     "ok": "2026-12-05"
+     "a": "Gennargentu"
     },
     {
      "n": "Monte Limbara",
      "t": "v",
      "el": 1359,
-     "lat": 40.8488,
-     "lon": 9.1652,
-     "a": "Gallura",
-     "ok": "2026-12-05"
+     "lat": 40.85,
+     "lon": 9.1667,
+     "a": "Gallura"
     }
    ]
   },

@@ -134,8 +134,66 @@ def controlla_punti(dati, righe):
     return spostati, dubbi
 
 
+OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+TIPI_OSM = {'v': {('natural', 'peak'), ('natural', 'volcano')},
+            'p': {('natural', 'saddle'), ('mountain_pass', 'yes'), ('natural', 'water'), ('water', 'lake'), ('natural', 'peak'), ('natural', 'spring')},
+            'r': {('tourism', 'alpine_hut'), ('tourism', 'wilderness_hut'), ('amenity', 'shelter')}}
+
+
+def osm_cerca(p):
+    """Cerca il luogo per nome su OpenStreetMap entro 8 km (senza chiave). Restituisce (lat, lon, quota, id) o None."""
+    import re
+    nome = re.sub(r'\s*\(.*?\)', '', p['n']).strip()
+    esc = re.sub(r'([\\.^$|?*+()\[\]{}"])', r'\\\1', nome)
+    q = f'[out:json][timeout:25];nwr["name"~"^{esc}$",i](around:8000,{p["lat"]},{p["lon"]});out center tags;'
+    for url in OVERPASS:
+        try:
+            time.sleep(2)
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                el = json.loads(r.read().decode('utf-8')).get('elements', [])
+            break
+        except Exception as e:
+            print(f"OpenStreetMap ({url}) non risponde per {p['n']}: {e}")
+            el = None
+    if not el:
+        return None
+    tipi = TIPI_OSM.get(p['t'], set())
+    best = None
+    for e in el:
+        t = e.get('tags', {})
+        lat, lon = e.get('lat', e.get('center', {}).get('lat')), e.get('lon', e.get('center', {}).get('lon'))
+        if lat is None:
+            continue
+        try:
+            ele = float(str(t.get('ele', '')).replace(',', '.').replace('m', '').strip())
+        except ValueError:
+            ele = None
+        tipo_ok = any(t.get(a) == b for a, b in tipi)
+        quota_ok = ele is not None and p.get('el') and abs(ele - p['el']) <= 60
+        if not (tipo_ok or quota_ok):
+            continue
+        dist = math.hypot((lat - p['lat']) * 111, (lon - p['lon']) * 111 * math.cos(math.radians(lat)))
+        punteggio = dist - (5 if tipo_ok else 0) - (5 if quota_ok else 0)
+        if best is None or punteggio < best[0]:
+            best = (punteggio, round(lat, 4), round(lon, 4), ele, f"{e['type']}/{e['id']}")
+    return best[1:] if best else None
+
+
 def controlla_punto(p, righe):
     spostati, dubbi = 0, 0
+    # 1) prima la posizione dichiarata su OpenStreetMap (una volta sola per luogo), 2) poi la verifica sul terreno
+    if 'osm' not in p:
+        o = osm_cerca(p)
+        if o:
+            lat, lon, ele, oid = o
+            if (lat, lon) != (p['lat'], p['lon']):
+                righe.append(f"- **{p['n']}**: posizione presa da OpenStreetMap ({p['lat']}, {p['lon']} → {lat}, {lon}{f'; quota OSM {ele:.0f} m' if ele else ''})")
+                p['lat'], p['lon'] = lat, lon
+                spostati += 1
+            p['osm'] = oid
+        else:
+            p['osm'] = ''
     if p['t'] == 'v':
         pts = griglia(p['lat'], p['lon'])
         z = quote(pts)
