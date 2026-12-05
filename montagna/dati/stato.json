@@ -1,1 +1,15 @@
-{"controllo":"","esito":"in attesa del primo controllo automatico"}
+{
+ "controllo": "2026-12-05T23:14Z",
+ "esito": "qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)",
+ "vette_spostate": 22,
+ "punti_dubbi": 18,
+ "variabili_mancanti": [],
+ "problemi": [
+  "La ricerca dei luoghi non trova \"Vettore\""
+ ],
+ "webcam_da_ricontrollare": [],
+ "ensemble": [
+  "dwd_icon_seamless_eps",
+  "ecmwf_ifs025_ensemble"
+ ]
+}
