@@ -316,6 +316,10 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .stabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sb{padding:14px 16px}
 .verd{border-radius:12px;padding:12px 14px;color:var(--ink);background:var(--panel);border-left:6px solid var(--sc,#8795a3);box-shadow:0 1px 6px #0001}
+.verd.sn,.card.sn,.hc.sn,.dr.sn{--sc:var(--acc)}.pill.sn{background:var(--soft);color:var(--ink);font-weight:600}
+.verd.sn>b{color:var(--ink)}
+.vsel{display:flex;align-items:center;gap:6px;margin:0 0 10px}.vsel span{font:600 13px Archivo,sans-serif;color:var(--mute);margin-right:4px}.vsel button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#8795a366);background:transparent;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}.vsel button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+body.svita .sos,body.svita [aria-label="Livello di esperienza"]{display:none}
 .verd.s0{--sc:var(--okb)}.verd.s1{--sc:var(--warnb)}.verd.s2{--sc:var(--badb)}
 .verd.s0>b{color:var(--ok)}.verd.s1>b{color:var(--warn)}.verd.s2>b{color:var(--bad)}
 .verd>b{font:700 20px Archivo,sans-serif;display:block}.verd p{margin:4px 0 0;font-size:15px}
@@ -448,11 +452,20 @@ const WHY = {vento: 'raffiche forti', freddo: 'freddo percepito intenso', pioggi
 const ST = {0: 'Via libera', 1: 'Con prudenza', 2: 'Meglio di no', '-1': 'Senza dati', '-2': 'Luce finita'};
 const STC = {0: 'Via libera', 1: 'Variabile', 2: 'Brutto tempo', '-1': 'Senza dati', '-2': 'Sera'};
 const TYP = {v: 'vetta', r: 'rifugio / valico', p: 'paese', c: 'città'};
+// Vista SEMPLICE (solo meteo, per città e paesi) o MONTAGNA (semaforo, quota, escursione): in automatico, cambiabile a mano per ogni luogo.
+const vkey = p => p.lat + ',' + p.lon;
+function simple(p, E) {
+  const o = S.vista && S.vista[vkey(p)];
+  if (o) return o === 's';
+  if (p.t === 'c') return true;
+  if (p.t === 'p' && !p.base) return !(E != null && E >= 800);   // paese trovato con la ricerca o col GPS: semplice, salvo se sopra 800 m
+  return false;
+}
 const FSICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const MIE = {id: 'mie', nome: 'I miei punti', sotto: 'Salvati e cercati', c: '#8a6378', punti: []};
 
 /* ---------------------------------------------------------------- stato */
-const S = Object.assign({v: 1, lv: 'm', tab: 'sib', day: 0, base: 'topo', radar: false, all: false, trails: false, quota: false, slope: false, wind: false, pm: 'meteo', fav: [], plan: {}, model: '', tf: '', sf: 'st'}, load());
+const S = Object.assign({v: 1, lv: 'm', tab: 'sib', day: 0, base: 'topo', radar: false, all: false, trails: false, quota: false, slope: false, wind: false, pm: 'meteo', fav: [], plan: {}, vista: {}, model: '', tf: '', sf: 'st'}, load());
 function load() { try { return JSON.parse(localStorage.getItem('montagna1')) || {}; } catch (e) { return {}; } }
 function save() { try { localStorage.setItem('montagna1', JSON.stringify(S)); } catch (e) {} }
 let SHOWALL = false, trailsLayer = null, quotaLayer = null, slopeLayer = null, windLayer = null, radarFrames = [], radarIdx = 0, radarPlay = null, GROUPS = [], ALR = null, map, markers = [], radarLayer = null, alrLayer = null, tmpMarker = null, sel = null, shTab = 'now';
@@ -498,7 +511,7 @@ function freeWind(h, i, E) {
   for (let k = 1; k < pts.length; k++) if (E <= pts[k][0]) { const [h0, w0] = pts[k - 1], [h1, w1] = pts[k]; return w0 + (w1 - w0) * (E - h0) / (h1 - h0); }
   return pts[pts.length - 1][1];
 }
-const exposed = (pt, E) => pt.t === 'v' || (pt.t !== 'c' && pt.t !== 'p' && E >= 1700);
+const exposed = (pt, E) => !simple(pt, E) && (pt.t === 'v' || (pt.t !== 'c' && pt.t !== 'p' && E >= 1700));
 function hikeWind(h, i, pt, E) {
   const w = v(h, 'wind_speed_10m', i), g = v(h, 'wind_gusts_10m', i);
   if (!exposed(pt, E)) return {w, g, q: false};
@@ -513,7 +526,7 @@ function hour(h, i, pt, E, lv) {
   let c = 0;
   const add = (k, l) => { if (l > (why[k] || 0)) why[k] = l; if (l > c) c = l; };
   const info = k => { if (!why[k]) why[k] = 0.5; };
-  const city = pt.t === 'c';
+  const city = simple(pt, E);
   const {g} = hikeWind(h, i, pt, E);
   if (g != null) { if (g >= T.g[1]) add('vento', 2); else if (g >= T.g[0]) add('vento', 1); }
   const at = v(h, 'apparent_temperature', i);
@@ -538,11 +551,12 @@ function hour(h, i, pt, E, lv) {
 }
 // Giornata: ore di luce (da adesso, se è oggi), finestra migliore, motivi principali.
 function dayInfo(F, d, pt, lv) {
-  const h = F.hourly, dl = F.daily, E = F.elevation;
+  const h = F.hourly, dl = F.daily, E = F.elevation, sv = simple(pt, E);
+  if (sv) lv = 'm';
   const iso = dl.time[d], sr = dl.sunrise?.[d], ss = dl.sunset?.[d];
   if (!iso) return null;
   const a = sr ? Math.ceil(hOf(sr) - 0.25) : 8, b = ss ? Math.floor(hOf(ss) + 0.25) - 1 : 17;
-  const first = pt.t === 'c' ? 8 : a, last = pt.t === 'c' ? 21 : b;
+  const first = sv ? 8 : a, last = sv ? 21 : b;
   const nk = nowKey(), hrs = [];
   for (let i = 0; i < h.time.length; i++) {
     const t = h.time[i];
@@ -552,7 +566,7 @@ function dayInfo(F, d, pt, lv) {
     if (d === 0 && t < nk) continue;
     hrs.push({i, hh, ...hour(h, i, pt, E, lv)});
   }
-  const di = {iso, hrs, sr, ss, over: d === 0 && !hrs.length, wc: dl.weather_code?.[d], tmax: dl.temperature_2m_max?.[d], tmin: dl.temperature_2m_min?.[d], prs: dl.precipitation_sum?.[d], sns: dl.snowfall_sum?.[d], ppm: dl.precipitation_probability_max?.[d], uv: dl.uv_index_max?.[d]};
+  const di = {sv, iso, hrs, sr, ss, over: d === 0 && !hrs.length, wc: dl.weather_code?.[d], tmax: dl.temperature_2m_max?.[d], tmin: dl.temperature_2m_min?.[d], prs: dl.precipitation_sum?.[d], sns: dl.snowfall_sum?.[d], ppm: dl.precipitation_probability_max?.[d], uv: dl.uv_index_max?.[d]};
   const data = hrs.filter(x => x.c >= 0);
   if (!data.length) { di.st = di.over ? -2 : -1; return di; }
   // finestra: tratto più lungo senza rosso, a parità con meno ambra
@@ -595,6 +609,19 @@ function hazards(di) {
 }
 const hzHTML = (di, max = 4) => { const h = hazards(di).filter(x => x.l >= 1 || S.lv === 'e'); return h.length ? `<div class="hzs">${h.slice(0, max).map(x => `<span class="hz l${Math.floor(x.l)}">${x.l >= 2 ? '⚠ ' : ''}${esc(x.t)}</span>`).join('')}</div>` : ''; };
 const winTxt = di => di.over ? 'Per oggi la luce è finita. <button class="tomo" data-day="1">Guarda domani →</button>' : di.win ? `Finestra migliore <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]} dalle ${di.after.hh}` : ''}` : 'Nessuna finestra buona con la luce';
+// Vista semplice: una frase di meteo normale, per esempio "Sereno, 8–14°, pioggia dalle 17".
+function simpleTxt(di, F, noLab) {
+  if (di.over) return winTxt(di);
+  const h = F.hourly, wet = di.hrs.filter(x => (v(h, 'precipitation', x.i) ?? 0) >= 0.2), snow = di.hrs.some(x => (v(h, 'snowfall', x.i) ?? 0) > 0.05 && (v(h, 'precipitation', x.i) ?? 0) >= 0.2);
+  const [, lab] = wx(di.wc, 1), k = snow ? 'neve' : 'pioggia';
+  let s = `${noLab ? 'Temperature' : lab + ','} ${r0(di.tmin)}–${r0(di.tmax)}°`;
+  if (wet.length) {
+    const a = wet[0].hh, b = wet[wet.length - 1].hh, all = di.hrs.length && wet.length >= di.hrs.length - 1;
+    s += all ? `, ${k} tutto il giorno` : b >= di.hrs[di.hrs.length - 1].hh ? `, ${k} dalle ${a}` : a === b ? `, ${k} verso le ${a}` : `, ${k} tra le ${a} e le ${b + 1}`;
+  } else if (di.ppm != null && di.ppm >= 40) s += `, possibile pioggia (${di.ppm}%)`;
+  if (di.gmax != null && di.gmax >= 50) s += `, raffiche fino a ${r0(di.gmax)} km/h`;
+  return s;
+}
 const whyTxt = arr => arr && arr.length ? arr.map(k => WHY[k]).join(', ').replace(/^./, c => c.toUpperCase()) : '';
 
 /* ---------------------------------------------------------------- allerte (Protezione Civile) */
@@ -713,6 +740,13 @@ function areaStats(g, F) {
   const sera = res.filter(r => r && r.st === -2).length;
   if (!tot && sera) return h + `<p class="why">È sera: per oggi la luce è finita in tutta la zona e il semaforo valuta solo le ore di luce.</p><button class="pbtn tomo2" data-day="1">Guarda domani</button>`;
   if (!tot) return h + `<p class="why">${F && F.err ? 'Previsioni non disponibili.' : 'Carico le previsioni…'}</p>`;
+  if (city) {
+    const ok = res.filter(r => r && r.tmax != null), wet = ok.filter(r => (r.prs ?? 0) >= 1 || (r.ppm ?? 0) >= 60).length;
+    if (ok.length) {
+      const hot = g.punti.map((p, i) => [p, res[i]]).filter(([, r]) => r && r.tmax != null).sort((a, b) => b[1].tmax - a[1].tmax), cold = hot[hot.length - 1];
+      return h + `<div class="kv"><div><span>Più caldo</span><b>${esc(hot[0][0].n)} ${r0(hot[0][1].tmax)}°</b></div><div><span>Più freddo</span><b>${esc(cold[0].n)} ${r0(cold[1].tmin ?? cold[1].tmax)}°</b></div><div><span>Con pioggia</span><b>${wet} su ${ok.length}</b></div></div>`;
+    }
+  }
   h += `<div class="bar" role="img" aria-label="${n[0]} ${lab[0]}, ${n[1]} ${lab[1]}, ${n[2]} ${lab[2]}">${n.map((x, k) => x ? `<i style="width:${x / tot * 100}%;background:var(--${['okb', 'warnb', 'badb'][k]})"></i>` : '').join('')}</div>`;
   h += `<div class="leg3">${n.map((x, k) => `<span><b>${x}</b> ${lab[k].toLowerCase()}</span>`).join('')}</div>`;
   if (!city && vv.length) {
@@ -723,12 +757,16 @@ function areaStats(g, F) {
 function cardHTML(p, i, F, g) {
   const di = F ? dayInfo(F, S.day, p, S.lv) : null;
   const E = F ? F.elevation : p.el;
-  const st = di ? di.st : -1, city = p.t === 'c';
+  const st = di ? di.st : -1, city = simple(p, E);
   const al = alertFor(p.lat, p.lon, S.day);
   let body = '';
   if (!F) body = `<p class="why">${FC[g.id] && FC[g.id].err ? 'Previsioni non disponibili' : 'Carico…'}</p>`;
   else if (di) {
-    body = `<p class="win">${winTxt(di)}</p>${hzHTML(di)}
+    body = city ? `<p class="win">${simpleTxt(di, F)}</p>
+    <div class="mini"><span>${ico(di.wc, 1)} <b>${r0(di.tmin)}° / ${r0(di.tmax)}°</b></span>
+    ${di.ppm != null ? `<span><em>Pioggia</em> <b>${di.ppm}%</b></span>` : ''}
+    ${di.gmax != null ? `<span><em>Raffiche</em> <b>${r0(di.gmax)} km/h</b></span>` : ''}
+    ${al ? alertBadge(al) : ''}</div>` : `<p class="win">${winTxt(di)}</p>${hzHTML(di)}
     <div class="mini"><span>${ico(di.wc, 1)} <b>${r0(di.tmin)}° / ${r0(di.tmax)}°</b></span>
     ${di.gmax != null ? `<span><em>${di.q ? 'Raffiche in quota' : 'Raffiche'}</em> <b>${r0(di.gmax)} km/h</b></span>` : ''}
     ${!city && S.lv !== 'p' && di.fzmin != null ? `<span><em>Zero termico</em> <b>${Math.round(di.fzmin / 50) * 50} m</b></span>` : ''}
@@ -737,14 +775,15 @@ function cardHTML(p, i, F, g) {
     ${al ? alertBadge(al) : ''}</div>`;
   }
   const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
-  return `<article class="card s${st}${sel && sel.lat === p.lat && sel.lon === p.lon ? ' on' : ''}" data-i="${i}">
-    <div class="ch"><div><h3>${esc(p.n)}</h3><small>${esc(p.a || TYP[p.t])} · ${E != null ? r0(E) + ' m' : ''}${p.t !== 'c' ? ' · ' + TYP[p.t] : ''}</small></div><span class="pill s${st}">${(city ? STC : ST)[st]}</span></div>
+  return `<article class="card ${city ? 'sn' : 's' + st}${sel && sel.lat === p.lat && sel.lon === p.lon ? ' on' : ''}" data-i="${i}">
+    <div class="ch"><div><h3>${esc(p.n)}</h3><small>${esc(p.a || TYP[p.t])} · ${E != null ? r0(E) + ' m' : ''}${!city ? ' · ' + TYP[p.t] : ''}</small></div>${city ? `<span class="pill sn">${di && di.wc != null ? wx(di.wc, 1)[1] : ''}</span>` : `<span class="pill s${st}">${ST[st]}</span>`}</div>
     ${body}
     <div class="cact"><button class="pri" data-act="open">Previsioni</button>${p.cam ? `<a class="cbtn" href="${esc(safeUrl(p.cam[0].u))}" target="_blank" rel="noopener">Webcam ↗</a>` : ''}<button data-act="map">Sulla mappa</button><button class="star" data-act="fav" aria-pressed="${fav}">${fav ? '★ Salvato' : '☆ Salva'}</button></div></article>`;
 }
 function renderList() {
   const g = group(S.tab), F = FC[g.id];
   $('stats').style.setProperty('--gc', g.c);
+  document.body.classList.toggle('svita', g.id === 'ita');
   $('stats').innerHTML = areaStats(g, F);
   let idx = g.punti.map((p, i) => i).filter(i => !S.tf || g.punti[i].t === S.tf || (S.tf === 'p' && g.punti[i].t === 'c'));
   const sti = i => { const d = F && F.pts[i] ? dayInfo(F.pts[i], S.day, g.punti[i], S.lv) : null; return d && d.st >= 0 ? d.st * 100 - (d.win ? d.win.e - d.win.s : 0) : 999; };
@@ -801,7 +840,7 @@ function renderPins(fit) {
     const D = F && F.pts[i], di = D ? dayInfo(D, S.day, p, S.lv) : null;
     const t = di ? (S.day === 0 && D.current ? D.current.temperature_2m : di.tmax) : null;
     const on = sel && sel.lat === p.lat && sel.lon === p.lon;
-    const html = `<div class="pin ${p.t === 'c' ? 'c ' : ''}s${di ? di.st : -1}${on ? ' on' : ''}">${pinBody(S.pm, di, t)}</div>`;
+    const html = `<div class="pin ${simple(p, D && D.elevation) ? 'c ' : ''}s${di ? di.st : -1}${on ? ' on' : ''}">${pinBody(S.pm, di, t)}</div>`;
     const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mk', html, iconSize: [0, 0]}), title: p.n, keyboard: true, riseOnHover: true, zIndexOffset: on ? 1000 : p.t === 'v' ? 100 : 0})
       .addTo(map).bindTooltip(esc(p.n) + (D ? ' · ' + r0(D.elevation) + ' m' : ''), {direction: 'top', offset: [0, -14]});
     m.on('click', ev => { L.DomEvent.stopPropagation(ev); openPoint(p, i); });
@@ -1151,7 +1190,8 @@ function renderSheet(loading) {
   $('shm').innerHTML = `${esc(p.a || '')}${E != null ? ' · ' + r0(E) + ' m' : ''} · ${TYP[p.t]}${D && D.off ? ' · <span style="color:var(--warn)">dati salvati, senza rete</span>' : ''}`;
   const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
   $('shs').setAttribute('aria-pressed', fav); $('shs').textContent = fav ? '★' : '☆';
-  const tabs = [['now', 'Adesso'], ['hrs', 'Ora per ora'], ['meteo', 'Meteogramma'], ['days', '7 giorni'], ['prof', 'In quota'], ['trip', 'Escursione'], ['tips', 'Consigli']].filter(t => p.t !== 'c' || (t[0] !== 'prof' && t[0] !== 'trip'));
+  const tabs = [['now', 'Adesso'], ['hrs', 'Ora per ora'], ['meteo', 'Meteogramma'], ['days', '7 giorni'], ['prof', 'In quota'], ['trip', 'Escursione'], ['tips', 'Consigli']].filter(t => !simple(p, E) || (t[0] !== 'prof' && t[0] !== 'trip'));
+  if (!tabs.some(t => t[0] === shTab)) shTab = 'now';
   $('stabs').innerHTML = tabs.map(([k, n]) => `<button role="tab" data-st="${k}" aria-selected="${shTab === k}">${n}</button>`).join('');
   if (!F) { $('shb').innerHTML = D && D.err ? `<div class="empty">Non riesco a scaricare le previsioni (${esc(D.err)}). <button class="pbtn" id="retry">Riprova</button></div>` : '<div class="skel"></div><div class="skel" style="margin-top:10px"></div>'; return; }
   const di = dayInfo(F, S.day, p, S.lv);
@@ -1159,9 +1199,11 @@ function renderSheet(loading) {
   const iso = F.daily.time[S.day];
   let v0 = '';
   if (di) {
-    const lab = (p.t === 'c' ? STC : ST)[di.st];
-    v0 = `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`;
+    const sv = simple(p, E), lab = ST[di.st];
+    v0 = sv ? `<div class="verd sn"><b>${dayName(iso, S.day)}: ${di.wc != null ? wx(di.wc, 1)[1] : ''}</b><p>${simpleTxt(di, F, 1)}${di.over ? '' : '.'}</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`
+      : `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`;
   }
+  v0 = `<div class="vsel" role="group" aria-label="Vista della scheda"><span>Vista</span><button data-vista="s" aria-pressed="${simple(p, E)}">Semplice</button><button data-vista="m" aria-pressed="${!simple(p, E)}">Montagna</button></div>` + v0;
   if (al) v0 += `<p style="margin:10px 0 0">${alertBadge(al, true)} <small style="color:var(--mute)">zona “${esc(al.zona)}”, Protezione Civile</small></p>`;
   if (p.i) v0 += `<p class="note">${esc(p.i)}</p>`;
   const body = {now: shNow, hrs: shHours, meteo: shMeteo, days: shDays, prof: shProf, trip: shTrip, tips: shTips}[shTab](F, p, di);
@@ -1227,7 +1269,7 @@ function shMeteo(F, p) {
   const wind = row(`Vento <i class="lk" style="background:currentColor"></i> e raffiche <i class="lk dsh" style="color:var(--acc)"></i> km/h${exposed(p, E) ? ', in cresta' : ''}`, 92, `${arr}<path d="${path(WW.map(w => w.g), YW)}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="5 3"/><path d="${path(WW.map(w => w.w), YW)}" fill="none" stroke="currentColor" stroke-width="2.2"/>${lbl(WW.map(w => w.g), YW, x => r0(x))}`);
   let out = axis + clouds + temp + rain + wind;
   // zero termico e quota neve rispetto alla quota del punto
-  if (p.t !== 'c') {
+  if (!simple(p, E)) {
     const FZ = idx.map(i => g('freezing_level_height', i)), SH = idx.map(i => g('snowfall_height', i));
     const hasSH = SH.some(x => x != null), SN = hasSH ? SH : FZ.map(x => x == null ? null : Math.max(0, x - 300));
     const vals = FZ.concat(SN).filter(x => x != null).concat([E]);
@@ -1257,14 +1299,14 @@ function shNow(F, p) {
   const luce = left == null ? '' : left > 0 ? `tramonto alle ${hhmm(ss)}, mancano ${Math.floor(left / 60)} h ${pad(left % 60)} min` : `tramonto alle ${hhmm(ss)}: è già buio`;
   const fz = v(h, 'freezing_level_height', i), sd = v(h, 'snow_depth', i), vis = v(h, 'visibility', i), cape = v(h, 'cape', i);
   const [, wtxt] = wx(c.weather_code, c.is_day);
-  const ex = S.lv === 'e', city = p.t === 'c';
+  const city = simple(p, E), ex = S.lv === 'e' && !city;
   const nc = nowcast(F), pt = pressTrend(h, i), sun = F.daily.sunshine_duration?.[0];
   const sh = v(h, 'snowfall_height', i), li = v(h, 'lifted_index', i);
   const extra = `${nc ? `<div class="nowc"><b>Prossime 2 ore</b> ${esc(nc.txt)}${nc.q ? ' <small>(ogni 15 minuti)</small>' : ''}</div>` : ''}`;
   const more = `${pt && S.lv !== 'p' ? `<div class="wide"><span>Pressione</span><b style="white-space:normal">${r0(pt.p)} hPa, ${pt.d > 0 ? '+' : ''}${n1(pt.d)} in 3 ore: ${pt.t}</b></div>` : ''}
     ${S.lv !== 'p' && v(h, 'cloud_cover_low', i) != null ? `<div class="wide"><span>Nubi basse · medie · alte</span><b>${r0(v(h, 'cloud_cover_low', i))}% · ${r0(v(h, 'cloud_cover_mid', i))}% · ${r0(v(h, 'cloud_cover_high', i))}%</b></div>` : ''}
     ${sun != null ? `<div><span>Sole previsto oggi</span><b>${n1(sun / 3600)} ore</b></div>` : ''}
-    ${p.t !== 'c' && S.lv !== 'p' && sh != null ? `<div><span>Quota neve (modello)</span><b>${Math.round(sh / 50) * 50} m</b></div>` : ''}
+    ${!city && S.lv !== 'p' && sh != null ? `<div><span>Quota neve (modello)</span><b>${Math.round(sh / 50) * 50} m</b></div>` : ''}
     ${S.lv === 'e' && li != null ? `<div><span>Lifted index</span><b>${n1(li)} ${li <= -4 ? '(molto instabile)' : li <= -1 ? '(instabile)' : li < 2 ? '(debolmente stabile)' : '(stabile)'}</b></div>` : ''}`;
   return `${extra}<div class="now">${ico(c.weather_code, c.is_day, '')}<div class="tt">${r0(c.temperature_2m)}°</div><div class="ds">${wtxt}<br>percepita <b>${r0(c.apparent_temperature)}°</b> · alle ${hhmm(c.time)}</div></div>
   <div class="grid2">
@@ -1282,7 +1324,7 @@ function shNow(F, p) {
   <p class="note">Valori del modello per ${E != null ? r0(E) + ' m' : 'questo punto'}, ogni 15 minuti${hw.q ? '. Sulle creste il vento è stimato dall\'atmosfera libera alla stessa quota' : ''}.</p>${camHTML(p)}`;
 }
 function shHours(F, p) {
-  const h = F.hourly, E = F.elevation, nk = nowKey();
+  const h = F.hourly, E = F.elevation, nk = nowKey(), svh = simple(p, E);
   let s = h.time.findIndex(t => t >= nk);
   if (S.day > 0) s = h.time.findIndex(t => t >= F.daily.time[S.day] + 'T06:00');
   if (s < 0) s = 0;
@@ -1300,27 +1342,27 @@ function shHours(F, p) {
     <path d="${line(G, YG)}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4"/>
     <path d="${line(T, YT)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>${lab}</svg>`;
   const cols = idx.map((i, k) => {
-    const t = h.time[i], x = hour(h, i, p, E, S.lv), hw = hikeWind(h, i, p, E), night = v(h, 'is_day', i) === 0;
+    const t = h.time[i], x = hour(h, i, p, E, svh ? 'm' : S.lv), hw = hikeWind(h, i, p, E), night = v(h, 'is_day', i) === 0;
     const pr = v(h, 'precipitation', i), pp = v(h, 'precipitation_probability', i), fz = v(h, 'freezing_level_height', i);
     const dm = k === 0 || t.slice(11, 13) === '00' ? `<i class="dm">${dayShort(t.slice(0, 10))}</i>` : '<i class="dm"></i>';
-    return `<div class="hc s${x.c}${night ? ' nt' : ''}" title="${esc(whyTxt(x.why))}">${dm}<b>${t.slice(11, 13)}</b>${ico(v(h, 'weather_code', i), !night)}
+    return `<div class="hc ${svh ? 'sn' : 's' + x.c}${night ? ' nt' : ''}" title="${esc(whyTxt(x.why))}">${dm}<b>${t.slice(11, 13)}</b>${ico(v(h, 'weather_code', i), !night)}
       <div class="te">${r0(v(h, 'temperature_2m', i))}°</div>
       <div class="pr">${pr ? String(Math.round(pr * 10) / 10).replace('.', ',') + ' mm' : (pp != null ? pp + '%' : '')}</div>
       <div class="wd">${arrow(v(h, 'wind_direction_10m', i))}${r0(hw.g)}</div>
-      ${S.lv !== 'p' && p.t !== 'c' ? `<div class="ex">0° ${fz != null ? (fz / 1000).toFixed(1).replace('.', ',') + ' km' : '–'}${S.lv === 'e' ? `<br>CAPE ${r0(v(h, 'cape', i))}` : ''}</div>` : ''}</div>`;
+      ${S.lv !== 'p' && !svh ? `<div class="ex">0° ${fz != null ? (fz / 1000).toFixed(1).replace('.', ',') + ' km' : '–'}${S.lv === 'e' ? `<br>CAPE ${r0(v(h, 'cape', i))}` : ''}</div>` : ''}</div>`;
   }).join('');
   return `<h3>Prossime 48 ore</h3><div class="hwrap">${chart}<div class="hrs">${cols}</div></div>
   <p class="hleg"><span><i style="background:currentColor"></i>temperatura</span><span><i style="background:#3f8ee8;opacity:.6"></i>pioggia (mm)</span><span><i class="ds"></i>raffiche${exposed(p, E) ? ' in cresta' : ''}</span><span><i style="background:currentColor;opacity:.15"></i>notte</span></p>
-  <p class="note">Scorri di lato. Sotto ogni ora: temperatura, pioggia (mm o probabilità), raffiche in km/h${S.lv !== 'p' && p.t !== 'c' ? ', zero termico' : ''}. Il colore in alto è il semaforo dell'ora.</p>`;
+  <p class="note">Scorri di lato. Sotto ogni ora: temperatura, pioggia (mm o probabilità), raffiche in km/h${S.lv !== 'p' && !svh ? ', zero termico' : ''}.${svh ? '' : ' Il colore in alto è il semaforo dell\'ora.'}</p>`;
 }
 function shDays(F, p) {
   const dl = F.daily;
   return `<h3>La settimana</h3><div class="dl">${dl.time.map((iso, d) => {
-    const di = dayInfo(F, d, p, S.lv);
+    const di = dayInfo(F, d, p, S.lv), svd = simple(p, F.elevation);
     if (!di || di.st === -1 && dl.temperature_2m_max[d] == null) return `<div class="dr"><div class="dn"><b>${dayName(iso, d)}</b></div><div></div><div class="dv"><em>Dati non disponibili con questo modello</em></div><div></div></div>`;
-    return `<div class="dr s${di.st}"><div class="dn"><b>${dayName(iso, d)}</b><small>${dayShort(iso)}</small></div>${ico(dl.weather_code[d], 1)}
+    return `<div class="dr ${svd ? 'sn' : 's' + di.st}"><div class="dn"><b>${dayName(iso, d)}</b><small>${dayShort(iso)}</small></div>${ico(dl.weather_code[d], 1)}
       <div class="dv">${di.over ? 'Luce finita' : di.win ? `Finestra <b>${di.win.s}–${di.win.e + 1}</b>${di.after ? `, poi ${WHY[di.after.k]}` : ''}` : '<b>Nessuna finestra</b>'}<br>
-      <em>${dl.sunshine_duration?.[d] != null ? n1(dl.sunshine_duration[d] / 3600) + ' h di sole · ' : ''}${dl.precipitation_sum[d] ? String(Math.round(dl.precipitation_sum[d] * 10) / 10).replace('.', ',') + ' mm' + (dl.precipitation_hours?.[d] ? ' in ' + r0(dl.precipitation_hours[d]) + ' h' : '') : 'asciutto'}${dl.wind_direction_10m_dominant?.[d] != null ? ' · vento da ' + dirTxt(dl.wind_direction_10m_dominant[d]) : ''}${S.lv !== 'p' && dl.snowfall_sum[d] && hasSnowH(F) ? ' · quota neve ' + Math.round(Math.min(...F.hourly.time.map((t, i) => t.slice(0, 10) === iso && (F.hourly.snowfall?.[i] ?? 0) > 0 ? F.hourly.snowfall_height[i] : Infinity).filter(isFinite)) / 50) * 50 + ' m' : ''}${dl.snowfall_sum[d] ? ' · neve ' + r0(dl.snowfall_sum[d]) + ' cm' : ''}${di.gmax != null ? ' · raffiche ' + r0(di.gmax) : ''}${S.lv !== 'p' && di.fzmin != null && p.t !== 'c' ? ' · 0° ' + Math.round(di.fzmin / 50) * 50 + ' m' : ''}</em></div>
+      <em>${dl.sunshine_duration?.[d] != null ? n1(dl.sunshine_duration[d] / 3600) + ' h di sole · ' : ''}${dl.precipitation_sum[d] ? String(Math.round(dl.precipitation_sum[d] * 10) / 10).replace('.', ',') + ' mm' + (dl.precipitation_hours?.[d] ? ' in ' + r0(dl.precipitation_hours[d]) + ' h' : '') : 'asciutto'}${dl.wind_direction_10m_dominant?.[d] != null ? ' · vento da ' + dirTxt(dl.wind_direction_10m_dominant[d]) : ''}${S.lv !== 'p' && dl.snowfall_sum[d] && hasSnowH(F) ? ' · quota neve ' + Math.round(Math.min(...F.hourly.time.map((t, i) => t.slice(0, 10) === iso && (F.hourly.snowfall?.[i] ?? 0) > 0 ? F.hourly.snowfall_height[i] : Infinity).filter(isFinite)) / 50) * 50 + ' m' : ''}${dl.snowfall_sum[d] ? ' · neve ' + r0(dl.snowfall_sum[d]) + ' cm' : ''}${di.gmax != null ? ' · raffiche ' + r0(di.gmax) : ''}${S.lv !== 'p' && di.fzmin != null && !svd ? ' · 0° ' + Math.round(di.fzmin / 50) * 50 + ' m' : ''}</em></div>
       <div class="tm">${r0(dl.temperature_2m_min[d])}° / ${r0(dl.temperature_2m_max[d])}°</div></div>`;
   }).join('')}</div><p class="note">Il colore è il semaforo della giornata per il livello ${LV[S.lv].n.toLowerCase()}. Oltre i 3 giorni le previsioni sono meno affidabili, soprattutto per i temporali.</p>${ensHTML(DET[keyOf(p)] && DET[keyOf(p)].EN, F)}${cmpHTML(DET[keyOf(p)] && DET[keyOf(p)].M, F)}`;
 }
@@ -1372,9 +1414,26 @@ function shProf(F, p) {
   </div>
   <p class="note">Quote dai livelli di pressione del modello. La quota neve è stimata 300 m sotto lo zero termico; la base delle nubi con la regola dei 125 m per grado tra temperatura e punto di rugiada. Sono stime: in valle, con l'aria fredda ferma, la neve può scendere più in basso.</p>`;
 }
+// Consigli da città: ombrello, giacca, crema solare, senza zaino né escursione.
+function shTipsSemplici(F, p, di) {
+  const li = [], add = (cl, b, t) => li.push(`<li class="${cl}"><b>${b}</b><span>${t}</span></li>`), h = F.hourly;
+  const at = Math.min(...di.hrs.map(x => v(h, 'apparent_temperature', x.i) ?? 99));
+  const storm = di.hrs.some(x => (v(h, 'weather_code', x.i) ?? 0) >= 95 || x.why.includes('temporale'));
+  const snow = di.hrs.some(x => (v(h, 'snowfall', x.i) ?? 0) > 0.05);
+  if (storm) add('w', 'Temporali possibili', 'Evita parchi, alberi isolati e il mare o il lago quando senti i tuoni. Metti al riparo ciò che è all\'aperto.');
+  if (di.ppm != null && di.ppm >= 30) add('', `Pioggia probabile (${di.ppm}%)`, 'Ombrello o giacca impermeabile. Con la pioggia le strade possono essere scivolose.');
+  if (snow) add('w', 'Neve in arrivo', 'Possibili disagi alla circolazione: calcola più tempo per gli spostamenti.');
+  if (di.gmax != null && di.gmax >= 50) add('w', `Vento forte: raffiche fino a ${r0(di.gmax)} km/h`, 'Attenzione a rami, cartelli e oggetti non fissati; ombrello poco utile.');
+  if (isFinite(at) && at <= 3) add('', `Freddo: percepiti fino a ${r0(at)}°`, 'Giacca pesante, sciarpa e guanti. Possibile ghiaccio sulle strade al mattino.');
+  if (di.uv != null && di.uv >= 5) add('', `Sole forte (UV ${r0(di.uv)})`, 'Crema solare e occhiali, soprattutto nelle ore centrali.');
+  if (di.tmax != null && di.tmax >= 30) add('w', `Caldo: fino a ${r0(di.tmax)}°`, 'Bevi spesso e evita le ore centrali al sole; non lasciare persone o animali in auto.');
+  if (!li.length) add('', 'Niente di particolare', 'Nessuna accortezza speciale per questa giornata.');
+  return `<h3>Consigli per ${dayName(di.iso, S.day).toLowerCase()}</h3><ul class="ck">${li.join('')}</ul>`;
+}
 function shTips(F, p, di) {
   if (!di) return '';
-  const city = p.t === 'c', E = F.elevation, lv = S.lv, li = [];
+  if (simple(p, F.elevation)) return shTipsSemplici(F, p, di);
+  const city = false, E = F.elevation, lv = S.lv, li = [];
   const at = Math.min(...di.hrs.filter(x => x.c >= 0).map(x => v(F.hourly, 'apparent_temperature', x.i) ?? 99));
   const instab = di.hrs.some(x => x.why.includes('instab') || x.why.includes('temporale'));
   const lateStorm = di.hrs.some(x => x.hh >= 12 && (x.why.includes('instab') || x.why.includes('temporale')));
@@ -1525,7 +1584,7 @@ function locate() {
 function toggleFav(p) {
   const k = S.fav.findIndex(f => f.lat === p.lat && f.lon === p.lon);
   if (k >= 0) { S.fav.splice(k, 1); toast('Tolto dai miei punti'); }
-  else { S.fav.push({n: p.n === 'Punto sulla mappa' || p.n === 'La mia posizione' ? `${p.n} (${p.lat}, ${p.lon})` : p.n, t: p.t, lat: p.lat, lon: p.lon, el: p.el ?? null, a: p.a || '', i: p.i, cam: p.cam}); toast('Salvato nei miei punti'); }
+  else { S.fav.push({n: p.n === 'Punto sulla mappa' || p.n === 'La mia posizione' ? `${p.n} (${p.lat}, ${p.lon})` : p.n, t: p.t, base: p.base, lat: p.lat, lon: p.lon, el: p.el ?? null, a: p.a || '', i: p.i, cam: p.cam}); toast('Salvato nei miei punti'); }
   save(); delete FC.mie; renderTabs();
   if (S.tab === 'mie') show(false); else renderList();
   if (sel) renderSheet();
@@ -1588,6 +1647,8 @@ $('shb').addEventListener('click', e => {
   if (e.target.id === 'msgcopy') copyText($('tripmsg').value, $('tripmsg'));
   if (e.target.id === 'msgshare') { const t = $('tripmsg').value; if (navigator.share) navigator.share({text: t}).catch(() => {}); else copyText(t, $('tripmsg')); }
   if (e.target.dataset.copy) copyText(e.target.dataset.copy);
+  const vb = e.target.closest && e.target.closest('[data-vista]');
+  if (vb && sel) { S.vista = S.vista || {}; S.vista[vkey(sel)] = vb.dataset.vista; save(); shTab = shTab === 'prof' || shTab === 'trip' ? 'now' : shTab; renderSheet(); renderList(); renderPins(); }
 });
 $('shb').addEventListener('input', e => { if (e.target.id === 'tripmsg') { const a = $('msgwa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(e.target.value); } });
 $('shb').addEventListener('input', e => { if (e.target.id === 'prng') { shProf.i = +e.target.value; const y = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = y; $('prng').focus(); } });
@@ -1650,7 +1711,7 @@ setInterval(tick, 60e3);
   if (location.hash === '#scheda') history.replaceState(null, '', location.pathname + location.search);
   renderTop();
   initMap();
-  try { GROUPS = (await getJSON('punti.json')).j.gruppi; } catch (e) { $('list').innerHTML = '<div class="empty">Non riesco a leggere l\'elenco dei luoghi. Riapri l\'app con la rete attiva.</div>'; return; }
+  try { GROUPS = (await getJSON('punti.json')).j.gruppi; GROUPS.forEach(g => g.punti.forEach(p => { if (p.t === 'p') p.base = 1; })); } catch (e) { $('list').innerHTML = '<div class="empty">Non riesco a leggere l\'elenco dei luoghi. Riapri l\'app con la rete attiva.</div>'; return; }
   if (!allGroups().some(g => g.id === S.tab)) S.tab = 'sib';
   getJSON('dati/allerte.json').then(r => { ALR = r.j; renderList(); if (S.all) toggleAlerts(true); }).catch(() => {});
   getJSON('dati/stato.json').then(r => { const s = r.j; if (s && Array.isArray(s.ensemble) && s.ensemble.length) ENSOK = s.ensemble; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});

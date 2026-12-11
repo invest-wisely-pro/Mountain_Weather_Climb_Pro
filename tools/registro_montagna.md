@@ -23,3 +23,10 @@
 - Il controllo settimanale si ferma dopo circa 12 minuti, salva e riprende al giro dopo (workflow fino a 45 minuti).
 - Prima del controllo sul terreno, ogni luogo viene cercato per nome su OpenStreetMap (Nominatim, con Overpass di riserva) entro 8 km (senza chiave): se lo trova come vetta, passo, lago o rifugio, ne prende la posizione. Poi il modello del terreno affina la cima.
 - Se OpenStreetMap non risponde il luogo viene ricercato al giro dopo; il test della ricerca usa "Norcia".
+
+## 2.1 — Vista semplice per città e paesi
+- Ogni luogo ha una vista: **Semplice** (solo meteo) o **Montagna** (come prima). La scelta è automatica e si cambia a mano con il selettore "Vista" in cima alla scheda; resta salvata per quel luogo.
+- In automatico sono in vista Semplice le 21 città della scheda Italia e ogni paese trovato con la ricerca o col GPS sotto gli 800 m (per esempio Ancona). Vette, rifugi, valichi, laghi, i luoghi dei gruppi di montagna e i paesi sopra gli 800 m restano in vista Montagna.
+- Vista Semplice: niente semaforo né finestra migliore, ma una frase di meteo normale ("Coperto, 4–14°, pioggia dalle 17"); niente schede In quota ed Escursione; consigli da città (ombrello, giacca, crema solare); nell'elenco temperatura, simbolo, probabilità di pioggia e raffiche.
+- Scheda Italia: riepilogo con la città più calda, la più fredda e quante hanno pioggia; nascosti il livello di esperienza e il riquadro rosso del 112, che restano nelle zone di montagna.
+- Service worker montagna-2.1.
