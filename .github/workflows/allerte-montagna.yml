@@ -1,7 +1,12 @@
+# Allerte meteo della Protezione Civile per il Taccuino di Montagna: nessuna chiave, solo Python.
+# Ogni due ore legge l'ultimo Bollettino di criticità nazionale (dati aperti CC BY 4.0 su GitHub)
+# e aggiorna montagna/dati/allerte.json solo se è cambiato. Le previsioni meteo invece l'app le scarica
+# da sola in tempo reale da Open-Meteo, quindi non servono automazioni per quelle.
+# Si può avviare anche a mano: scheda "Actions" → "Allerte Taccuino di Montagna" → "Run workflow".
 name: Allerte Taccuino di Montagna
 on:
   schedule:
-    - cron: '23 */2 * * *'
+    - cron: '23 */2 * * *'    # ogni 2 ore (il bollettino esce di solito entro le 16 e può essere corretto dopo)
   workflow_dispatch:
 permissions:
   contents: write

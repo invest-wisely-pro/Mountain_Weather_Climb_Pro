@@ -1,7 +1,14 @@
+# Controllo settimanale del Taccuino di Montagna: nessuna chiave, solo Python.
+# - sposta i segnaposti delle vette sulla cima vera del terreno (modello digitale di Open-Meteo), se la quota coincide;
+# - segnala i punti con quote che non tornano;
+# - verifica variabili e modelli di Open-Meteo, ricerca, radar, sentieri, rilievo e pagine delle webcam.
+# Il risultato è in tools/rapporto_montagna.md e, in breve, in fondo all'app ("Fonti dei dati").
+# Il primo giro può richiedere più lanci: ogni volta controlla per circa 12 minuti, salva e il resto lo fa al giro dopo.
+# Si può avviare anche a mano: scheda "Actions" → "Controlla Taccuino di Montagna" → "Run workflow".
 name: Controlla Taccuino di Montagna
 on:
   schedule:
-    - cron: '41 4 * * 1'
+    - cron: '41 4 * * 1'      # ogni lunedì alle 4:41 UTC
   workflow_dispatch:
 permissions:
   contents: write

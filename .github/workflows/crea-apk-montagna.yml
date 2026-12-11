@@ -1,3 +1,5 @@
+# Costruisce l'APK del Taccuino di Montagna (telefono e televisore Android).
+# Avvio: scheda "Actions" → "Crea l'APK Montagna" → "Run workflow".
 name: Crea l'APK Montagna
 on:
   workflow_dispatch:
@@ -23,6 +25,7 @@ jobs:
           REPO="${GITHUB_REPOSITORY#*/}"
           if [ "${REPO,,}" = "${OWNER}.github.io" ]; then BASE="https://${OWNER}.github.io/"; else BASE="https://${OWNER}.github.io/${REPO}/"; fi
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "L'app verrà aperta da: ${BASE}montagna/"
       - name: Costruisci l'APK
         run: gradle -p android-montagna assembleRelease -PbaseUrl="${{ steps.url.outputs.base }}" -Pvc="${{ github.run_number }}" --no-daemon
       - name: Prepara il file
@@ -31,9 +34,12 @@ jobs:
         with:
           name: Taccuino-di-Montagna
           path: Taccuino-di-Montagna.apk
-      - name: Pubblica nei Releases
+      - name: Pubblica nei Releases (indirizzo fisso)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete montagna-apk --yes --cleanup-tag || true
-          gh release create montagna-apk Taccuino-di-Montagna.apk --title "Taccuino di Montagna (versione 1.0.${{ github.run_number }})" --notes "APK per telefono e televisore Android." --latest=false
+          gh release create montagna-apk Taccuino-di-Montagna.apk \
+            --title "Taccuino di Montagna (versione 1.0.${{ github.run_number }})" \
+            --notes "APK per telefono e televisore Android. Installalo sopra la versione precedente: livello e punti salvati restano." \
+            --latest=false
