@@ -1,7 +1,7 @@
-"""Crea Taccuino-di-Montagna-locale.html: tutta l'app in un solo file, da aprire col doppio clic sul computer."""
+"""Crea My-Weather-Pro-locale.html: tutta l'app in un solo file, da aprire col doppio clic sul computer."""
 import json, base64, os, sys
 B = os.path.join(os.path.dirname(__file__), '..', 'montagna')
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(B, '..', 'Taccuino-di-Montagna-locale.html')
+out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(B, '..', 'My-Weather-Pro-locale.html')
 s = open(os.path.join(B, 'index.html'), encoding='utf-8').read()
 rd = lambda f: open(os.path.join(B, f), encoding='utf-8').read()
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

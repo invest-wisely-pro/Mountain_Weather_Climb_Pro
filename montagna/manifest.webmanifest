@@ -1,6 +1,6 @@
 {
-  "name": "Taccuino di Montagna",
-  "short_name": "Montagna",
+  "name": "My weather Pro",
+  "short_name": "My Weather",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -39,3 +39,14 @@
 - I luoghi salvati compaiono nella modalità giusta: città e paesi in "I miei luoghi" (Meteo), cime e rifugi in "I miei punti" (Montagna).
 - Sentieri, fasce di quota, pendenze e segnaposti zero termico/neve vengono messi da parte in Meteo e rimessi come erano al ritorno in Montagna.
 - Service worker montagna-2.2.
+
+## 2.3 — Niente scelta della vista nella scheda
+- Tolto il selettore "Vista: Semplice / Montagna" dalla scheda dei luoghi: una città o un paese mostrano sempre il meteo semplice, e la parte da montagna si apre solo dalla modalità Montagna in alto.
+- In Meteo spariscono anche i filtri "Tutti i luoghi" e "Prima i migliori" e l'ordine per semaforo: l'elenco resta com'è.
+- Service worker montagna-2.3.
+
+## 2.4 — Nuovo nome: My weather Pro
+- L'app si chiama **My weather Pro**: titolo della pagina, intestazione, nome sull'icona del telefono (My Weather), nome dell'app Android e file dell'APK (My-Weather-Pro.apk).
+- Il pacchetto Android mantiene lo stesso identificativo interno, quindi la nuova APK si installa sopra la vecchia senza perdere i luoghi salvati.
+- I nomi dei workflow su GitHub restano quelli di prima.
+- Service worker montagna-2.4.

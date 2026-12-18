@@ -22,4 +22,4 @@ TACCUINO DI MONTAGNA - come metterlo online in un repository GitHub tutto suo
    Le previsioni meteo non hanno bisogno di automazioni: l'app le scarica in tempo reale ogni 15 minuti.
 
 6. APK (facoltativo): Actions -> "Crea l'APK Montagna" -> Run workflow. Dopo qualche minuto e' in:
-   https://github.com/NOME/REPOSITORY/releases/download/montagna-apk/Taccuino-di-Montagna.apk
+   https://github.com/NOME/REPOSITORY/releases/download/montagna-apk/My-Weather-Pro.apk

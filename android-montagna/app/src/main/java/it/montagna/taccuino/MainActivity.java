@@ -25,7 +25,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 /**
- * Contenitore del Taccuino di Montagna: apre l'app dal tuo sito GitHub a schermo intero,
+ * Contenitore di My weather Pro: apre l'app dal tuo sito GitHub a schermo intero,
  * come Leonida e gli Atlanti. Livello, punti salvati e funzionamento offline li gestisce la pagina stessa.
  * In più permette alla pagina di usare la posizione GPS ("Vicino a me"), chiedendo il permesso ad Android.
  */

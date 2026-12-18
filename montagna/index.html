@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Montagna">
 <meta name="format-detection" content="telephone=no">
-<title>Taccuino di Montagna</title>
+<title>My weather Pro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="icon" href="icons/icon-192.png">
@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
 .hero .art{position:absolute;inset:0 0 0 auto;height:100%;width:min(64%,820px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
 .hero .in{position:relative;padding:clamp(22px,4vw,46px) max(4vw,16px);max-width:1400px;margin:0 auto}
 .hero p.lead{max-width:48ch;color:#d7e2ec;margin:12px 0 0}
-.brand{display:flex;align-items:center;gap:14px;font:800 clamp(40px,6vw,62px)/.86 "Barlow Condensed",Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#f2f6f8}
+.brand{display:flex;align-items:center;gap:14px;white-space:nowrap;font:800 clamp(33px,6vw,62px)/.86 "Barlow Condensed",Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#f2f6f8}
 .brand svg{width:clamp(58px,8vw,78px);height:clamp(58px,8vw,78px);flex:none;filter:drop-shadow(0 2px 8px #0005)}
 .brand small{display:block;font:600 clamp(15px,2vw,19px)/1.2 "Barlow Condensed",Archivo,sans-serif;letter-spacing:.16em;color:#9cc4e0;margin-bottom:3px}
 .ctrl{display:grid;gap:12px;margin-top:20px;max-width:680px}
@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
     <path d="M0 395l120-26 90 12 110-30 90 22 120-34 90 18 100-20 80 24v60H0z" fill="#1c2b36"/>
   </svg>
   <div class="in">
-    <h1 class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span><small>Taccuino di</small>Montagna</span></h1>
+    <h1 class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span><small>My</small>weather Pro</span></h1>
     <p class="lead" id="lead">Il meteo d'Italia pensato per chi cammina, con i Sibillini in primo piano: per ogni cima ti dice se si va, la finestra migliore e cosa mettere nello zaino, in base alla tua esperienza.</p>
     <div class="ctrl">
       <div class="row seg" role="group" aria-label="Modalità"><b>Vista</b><span id="mode" class="row"><button data-mode="meteo" aria-pressed="true">Meteo</button><button data-mode="mon" aria-pressed="false">Montagna</button></span></div>
@@ -320,10 +320,10 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .verd{border-radius:12px;padding:12px 14px;color:var(--ink);background:var(--panel);border-left:6px solid var(--sc,#8795a3);box-shadow:0 1px 6px #0001}
 .verd.sn,.card.sn,.hc.sn,.dr.sn{--sc:var(--acc)}.pill.sn{background:var(--soft);color:var(--ink);font-weight:600}
 .verd.sn>b{color:var(--ink)}
-.vsel{display:flex;align-items:center;gap:6px;margin:0 0 10px}.vsel span{font:600 13px Archivo,sans-serif;color:var(--mute);margin-right:4px}.vsel button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#8795a366);background:transparent;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}.vsel button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 body.svita .sos,body.svita [aria-label="Livello di esperienza"]{display:none}
 body.mod-meteo [aria-label="Livello di esperienza"],body.mod-meteo #lvlhelp,body.mod-meteo .sos,body.mod-meteo #semdet,body.mod-meteo .mn-mon,body.mod-meteo [data-ov=trails],body.mod-meteo [data-ov=quota],body.mod-meteo [data-ov=slope],body.mod-meteo [data-pm=zt],body.mod-meteo [data-pm=neve]{display:none}
 body.mod-mon .mn-meteo{display:none}
+body.mod-meteo .tools{display:none}
 #mode button{min-width:92px}
 @media(max-width:640px){body.mod-meteo .hero p.lead{display:none}}
 @media(max-width:640px){body.mod-meteo #tabbar [data-go=elenco],body.mod-mon #tabbar [data-go=gps]{display:none}}
@@ -460,11 +460,9 @@ const WHY = {vento: 'raffiche forti', freddo: 'freddo percepito intenso', pioggi
 const ST = {0: 'Via libera', 1: 'Con prudenza', 2: 'Meglio di no', '-1': 'Senza dati', '-2': 'Luce finita'};
 const STC = {0: 'Via libera', 1: 'Variabile', 2: 'Brutto tempo', '-1': 'Senza dati', '-2': 'Sera'};
 const TYP = {v: 'vetta', r: 'rifugio / valico', p: 'paese', c: 'città'};
-// Vista SEMPLICE (solo meteo, per città e paesi) o MONTAGNA (semaforo, quota, escursione): in automatico, cambiabile a mano per ogni luogo.
+// Vista SEMPLICE (solo meteo, per città e paesi) o MONTAGNA (semaforo, quota, escursione): decide il tipo di luogo, non c'è scelta a mano. La montagna si apre solo dalla modalità Montagna.
 const vkey = p => p.lat + ',' + p.lon;
 function simple(p, E) {
-  const o = S.vista && S.vista[vkey(p)];
-  if (o) return o === 's';
   if (p.t === 'c') return true;
   if (p.t === 'p' && !p.base) return !(E != null && E >= 800);   // paese trovato con la ricerca o col GPS: semplice, salvo se sopra 800 m
   return false;
@@ -797,9 +795,11 @@ function renderList() {
   $('stats').style.setProperty('--gc', g.c);
   document.body.classList.toggle('svita', g.id === 'ita');
   $('stats').innerHTML = areaStats(g, F);
-  let idx = g.punti.map((p, i) => i).filter(i => !S.tf || g.punti[i].t === S.tf || (S.tf === 'p' && g.punti[i].t === 'c'));
+  const mm = MODE === 'meteo';
+  let idx = g.punti.map((p, i) => i).filter(i => !S.tf || mm || g.punti[i].t === S.tf || (S.tf === 'p' && g.punti[i].t === 'c'));
   const sti = i => { const d = F && F.pts[i] ? dayInfo(F.pts[i], S.day, g.punti[i], S.lv) : null; return d && d.st >= 0 ? d.st * 100 - (d.win ? d.win.e - d.win.s : 0) : 999; };
-  if (S.sf === 'st') idx.sort((a, b) => sti(a) - sti(b));
+  if (mm) { /* in Meteo l'ordine è quello dell'elenco */ }
+  else if (S.sf === 'st') idx.sort((a, b) => sti(a) - sti(b));
   else if (S.sf === 'el') idx.sort((a, b) => ((F && F.pts[b] ? F.pts[b].elevation : g.punti[b].el) || 0) - ((F && F.pts[a] ? F.pts[a].elevation : g.punti[a].el) || 0));
   else if (S.sf === 'n') idx.sort((a, b) => g.punti[a].n.localeCompare(g.punti[b].n, 'it'));
   $('list').innerHTML = !g.punti.length ? `<div class="empty"><b>Nessun punto salvato.</b><br>Usa la ricerca in alto, il pulsante <b>Vicino a me</b>, oppure tocca la mappa e scegli <b>Previsioni qui</b>. Poi tocca ☆ Salva.</div>`
@@ -1248,7 +1248,6 @@ function renderSheet(loading) {
     v0 = sv ? `<div class="verd sn"><b>${dayName(iso, S.day)}: ${di.wc != null ? wx(di.wc, 1)[1] : ''}</b><p>${simpleTxt(di, F, 1)}${di.over ? '' : '.'}</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`
       : `<div class="verd s${di.st}"><b>${dayName(iso, S.day)}: ${lab}</b><p>${winTxt(di)}.</p>${hzHTML(di, 6)}${relHTML(D.M, S.day)}${ensLine(D.EN, F, S.day)}</div>`;
   }
-  v0 = `<div class="vsel" role="group" aria-label="Vista della scheda"><span>Vista</span><button data-vista="s" aria-pressed="${simple(p, E)}">Semplice</button><button data-vista="m" aria-pressed="${!simple(p, E)}">Montagna</button></div>` + v0;
   if (al) v0 += `<p style="margin:10px 0 0">${alertBadge(al, true)} <small style="color:var(--mute)">zona “${esc(al.zona)}”, Protezione Civile</small></p>`;
   if (p.i) v0 += `<p class="note">${esc(p.i)}</p>`;
   const body = {now: shNow, hrs: shHours, meteo: shMeteo, days: shDays, prof: shProf, trip: shTrip, tips: shTips}[shTab](F, p, di);
@@ -1698,8 +1697,6 @@ $('shb').addEventListener('click', e => {
   if (e.target.id === 'msgcopy') copyText($('tripmsg').value, $('tripmsg'));
   if (e.target.id === 'msgshare') { const t = $('tripmsg').value; if (navigator.share) navigator.share({text: t}).catch(() => {}); else copyText(t, $('tripmsg')); }
   if (e.target.dataset.copy) copyText(e.target.dataset.copy);
-  const vb = e.target.closest && e.target.closest('[data-vista]');
-  if (vb && sel) { S.vista = S.vista || {}; S.vista[vkey(sel)] = vb.dataset.vista; delete FC.mie; save(); shTab = shTab === 'prof' || shTab === 'trip' ? 'now' : shTab; renderSheet(); renderList(); renderPins(); }
 });
 $('shb').addEventListener('input', e => { if (e.target.id === 'tripmsg') { const a = $('msgwa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(e.target.value); } });
 $('shb').addEventListener('input', e => { if (e.target.id === 'prng') { shProf.i = +e.target.value; const y = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = y; $('prng').focus(); } });

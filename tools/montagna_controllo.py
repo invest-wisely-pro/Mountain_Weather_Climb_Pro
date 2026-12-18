@@ -404,7 +404,7 @@ def main():
     esito = 'tutto a posto' if not (du or man or prob or cam) else 'qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)'
     json.dump({'controllo': oggi, 'esito': esito, 'vette_spostate': sp, 'punti_dubbi': du, 'variabili_mancanti': sorted(set(man)), 'problemi': prob, 'webcam_da_ricontrollare': cam, 'ensemble': ens},
               open(STATO, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    rap = [f'# Rapporto del Taccuino di Montagna', '', f'Controllo del {oggi}: **{esito}**.', '', '## Punti', ''] + (righe_p or ['- Tutti i punti tornano con il terreno.']) + \
+    rap = [f'# Rapporto di My weather Pro', '', f'Controllo del {oggi}: **{esito}**.', '', '## Punti', ''] + (righe_p or ['- Tutti i punti tornano con il terreno.']) + \
           ['', '## Servizi', ''] + (righe_s or ['- Open-Meteo, ricerca dei luoghi, radar, sentieri, rilievo e webcam rispondono.'])
     open(RAPP, 'w', encoding='utf-8').write('\n'.join(rap) + '\n')
     print('\n'.join(rap))
