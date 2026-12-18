@@ -30,3 +30,12 @@
 - Vista Semplice: niente semaforo né finestra migliore, ma una frase di meteo normale ("Coperto, 4–14°, pioggia dalle 17"); niente schede In quota ed Escursione; consigli da città (ombrello, giacca, crema solare); nell'elenco temperatura, simbolo, probabilità di pioggia e raffiche.
 - Scheda Italia: riepilogo con la città più calda, la più fredda e quante hanno pioggia; nascosti il livello di esperienza e il riquadro rosso del 112, che restano nelle zone di montagna.
 - Service worker montagna-2.1.
+
+## 2.2 — L'app parte in modalità Meteo
+- All'apertura c'è sempre la home **Meteo**: ricerca, "Vicino a me", le città principali, i luoghi salvati e la mappa con le temperature. Niente semaforo, livello di esperienza, riquadro 112 né livelli da montagna.
+- L'interruttore **Meteo / Montagna** è nell'intestazione e, sul telefono, è l'ultimo tasto della barra in basso. In Montagna c'è l'interfaccia completa di prima (zone, sentieri, quote, pendenze, semaforo, livello, 112).
+- Cercando una cima, un rifugio o un paese sopra gli 800 m da Meteo, l'app passa da sola a Montagna e apre la scheda. Una città o un paese restano in Meteo.
+- Toccando la mappa in Meteo si apre un luogo semplice; in Montagna come prima.
+- I luoghi salvati compaiono nella modalità giusta: città e paesi in "I miei luoghi" (Meteo), cime e rifugi in "I miei punti" (Montagna).
+- Sentieri, fasce di quota, pendenze e segnaposti zero termico/neve vengono messi da parte in Meteo e rimessi come erano al ritorno in Montagna.
+- Service worker montagna-2.2.

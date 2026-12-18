@@ -109,8 +109,9 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
   </svg>
   <div class="in">
     <h1 class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span><small>Taccuino di</small>Montagna</span></h1>
-    <p class="lead">Il meteo d'Italia pensato per chi cammina, con i Sibillini in primo piano: per ogni cima ti dice se si va, la finestra migliore e cosa mettere nello zaino, in base alla tua esperienza.</p>
+    <p class="lead" id="lead">Il meteo d'Italia pensato per chi cammina, con i Sibillini in primo piano: per ogni cima ti dice se si va, la finestra migliore e cosa mettere nello zaino, in base alla tua esperienza.</p>
     <div class="ctrl">
+      <div class="row seg" role="group" aria-label="Modalità"><b>Vista</b><span id="mode" class="row"><button data-mode="meteo" aria-pressed="true">Meteo</button><button data-mode="mon" aria-pressed="false">Montagna</button></span></div>
       <div class="row seg" role="group" aria-label="Livello di esperienza"><b>Il tuo livello</b><span id="lvl" class="row"></span></div>
       <p class="help" id="lvlhelp"></p>
       <div class="row seg" role="group" aria-label="Giorno"><b>Giorno</b><span id="days" class="row days"></span></div>
@@ -217,7 +218,8 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
       <div class="zoomc"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button><button id="zall" aria-label="Mostra tutta la zona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zfs" aria-label="Mappa a schermo intero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       <div class="mleg" id="mleg" hidden></div>
     </div>
-    <p class="mapnote">Il colore del bordo è il semaforo del giorno scelto, per il tuo livello: <b style="color:var(--ok)">verde</b> si va, <b style="color:var(--warn)">ambra</b> con prudenza, <b style="color:var(--bad)">rosso</b> meglio di no. Tocca la mappa in un punto qualsiasi per le sue previsioni.</p>
+    <p class="mapnote mn-meteo">Tocca un punto della mappa o un numero per le previsioni di quel luogo. Il radar mostra la pioggia delle ultime 2 ore.</p>
+    <p class="mapnote mn-mon">Il colore del bordo è il semaforo del giorno scelto, per il tuo livello: <b style="color:var(--ok)">verde</b> si va, <b style="color:var(--warn)">ambra</b> con prudenza, <b style="color:var(--bad)">rosso</b> meglio di no. Tocca la mappa in un punto qualsiasi per le sue previsioni.</p>
   </section>
 
 <style>
@@ -283,7 +285,7 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 </style>
 <footer class="foot">
   <div class="sos"><b>Emergenza: 112</b>, il numero unico europeo, anche per il soccorso alpino. Prima di partire lascia detto a qualcuno dove vai e quando torni: nella scheda di ogni luogo, in "Escursione", c'è il messaggio pronto.<button class="sosbtn" id="sosopen">Le mie coordinate per il 112</button></div>
-  <details><summary>Come decide il semaforo</summary>
+  <details id="semdet"><summary>Come decide il semaforo</summary>
     <p>Per ogni ora di luce l'app confronta le previsioni del punto, alla sua quota, con soglie che cambiano col tuo livello. Sulle vette e sopra i 1700 m usa anche il vento in libera atmosfera alla stessa quota, perché sulle creste soffia più forte che a valle. La <b>finestra migliore</b> è il tratto di ore di luce più lungo senza rosso.</p>
     <table class="stack"><thead><tr><th>Soglia (rosso)</th><th>Principiante</th><th>Medio</th><th>Esperto</th></tr></thead><tbody id="thtab"></tbody></table>
     <p>Le segnalazioni sotto ogni luogo (vento forte, temporali, ghiaccio, nebbia…) sono il pericolo più alto previsto nelle ore di luce: ambra se richiede attenzione, rosso se da solo basta a sconsigliare l'uscita. Neve al suolo, buio e ghiaccio pesano di più per chi è alle prime armi. I temporali sono sempre rosso. Sono previsioni indicative di modelli matematici: non sostituiscono i bollettini ufficiali né il giudizio sul posto.</p>
@@ -320,6 +322,11 @@ main{max-width:1400px;margin:0 auto;padding:14px max(4vw,16px) 24px;display:grid
 .verd.sn>b{color:var(--ink)}
 .vsel{display:flex;align-items:center;gap:6px;margin:0 0 10px}.vsel span{font:600 13px Archivo,sans-serif;color:var(--mute);margin-right:4px}.vsel button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#8795a366);background:transparent;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}.vsel button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 body.svita .sos,body.svita [aria-label="Livello di esperienza"]{display:none}
+body.mod-meteo [aria-label="Livello di esperienza"],body.mod-meteo #lvlhelp,body.mod-meteo .sos,body.mod-meteo #semdet,body.mod-meteo .mn-mon,body.mod-meteo [data-ov=trails],body.mod-meteo [data-ov=quota],body.mod-meteo [data-ov=slope],body.mod-meteo [data-pm=zt],body.mod-meteo [data-pm=neve]{display:none}
+body.mod-mon .mn-meteo{display:none}
+#mode button{min-width:92px}
+@media(max-width:640px){body.mod-meteo .hero p.lead{display:none}}
+@media(max-width:640px){body.mod-meteo #tabbar [data-go=elenco],body.mod-mon #tabbar [data-go=gps]{display:none}}
 .verd.s0{--sc:var(--okb)}.verd.s1{--sc:var(--warnb)}.verd.s2{--sc:var(--badb)}
 .verd.s0>b{color:var(--ok)}.verd.s1>b{color:var(--warn)}.verd.s2>b{color:var(--bad)}
 .verd>b{font:700 20px Archivo,sans-serif;display:block}.verd p{margin:4px 0 0;font-size:15px}
@@ -407,11 +414,12 @@ body.svita .sos,body.svita [aria-label="Livello di esperienza"]{display:none}
 }
 </style>
 <nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <button data-go="zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l6-11 4 6 3-4 7 9z"/></svg>Zone</button>
-  <button data-go="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Mappa</button>
-  <button data-go="elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>Elenco</button>
-  <button data-go="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca</button>
-  <button data-go="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Vicino</button>
+  <button data-go="zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l6-11 4 6 3-4 7 9z"/></svg><span>Zone</span></button>
+  <button data-go="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Mappa</span></button>
+  <button data-go="elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg><span>Elenco</span></button>
+  <button data-go="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Cerca</span></button>
+  <button data-go="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Vicino</span></button>
+  <button data-go="mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l6-11 4 6 3-4 7 9z"/></svg><span>Montagna</span></button>
 </nav>
 
 
@@ -699,13 +707,17 @@ function renderTop() {
   $('thtab').innerHTML = [['Raffiche (km/h)', x => x.g[1]], ['Freddo percepito (°C)', x => x.at[1]], ['Pioggia (mm/ora)', x => x.pr[1]], ['Instabilità CAPE (J/kg)', x => x.cape[1]], ['Visibilità (m)', x => x.vis[1]], ['Caldo (°C)', x => x.hot[1]]]
     .map(([n, f]) => `<tr><td>${n}</td>${['p', 'm', 'e'].map(k => `<td>${String(f(TH[k])).replace('.', ',')}</td>`).join('')}</tr>`).join('');
 }
-const allGroups = () => [...GROUPS, {...MIE, punti: S.fav}];
+// Due modalità: METEO (semplice, all'apertura) e MONTAGNA (zone, quote, semaforo, livello, 112).
+let MODE = 'meteo';
+const TABS_OF = {meteo: ['ita', 'mie'], mon: ['sib', 'app', 'alp', 'sud', 'mie']};
+const LEAD = {meteo: 'Il meteo d\'Italia: cerca una città o un paese, oppure guarda le principali. Per cime, rifugi e sentieri passa a Montagna.', mon: 'Il meteo d\'Italia pensato per chi cammina, con i Sibillini in primo piano: per ogni cima ti dice se si va, la finestra migliore e cosa mettere nello zaino, in base alla tua esperienza.'};
+const allGroups = () => [...GROUPS, {...MIE, nome: MODE === 'meteo' ? 'I miei luoghi' : MIE.nome, sotto: MODE === 'meteo' ? 'Città e paesi salvati' : MIE.sotto, punti: S.fav.filter(p => simple(p, p.el) === (MODE === 'meteo'))}];
 const group = id => allGroups().find(g => g.id === id) || GROUPS[0];
 function renderTabs() {
-  $('tabs').innerHTML = allGroups().map(g => {
+  $('tabs').innerHTML = allGroups().filter(g => TABS_OF[MODE].includes(g.id)).map(g => {
     const F = FC[g.id];
     let sub = g.sotto;
-    if (F && F.pts && g.id !== 'ita') { const ds = g.punti.map((p, i) => F.pts[i] ? (dayInfo(F.pts[i], S.day, p, S.lv) || {}).st : null); const n = ds.filter(x => x === 0).length; sub = ds.length && ds.every(x => x === -2) ? 'Luce finita per oggi' : `${n} di ${g.punti.length} via libera`; }
+    if (F && F.pts && g.id !== 'ita' && !(g.id === 'mie' && MODE === 'meteo')) { const ds = g.punti.map((p, i) => F.pts[i] ? (dayInfo(F.pts[i], S.day, p, S.lv) || {}).st : null); const n = ds.filter(x => x === 0).length; sub = ds.length && ds.every(x => x === -2) ? 'Luce finita per oggi' : `${n} di ${g.punti.length} via libera`; }
     else if (g.id === 'mie') sub = g.punti.length ? `${g.punti.length} salvati` : 'Cerca o tocca la mappa';
     return `<button class="tab" data-tab="${g.id}" style="--c:${g.c}" aria-pressed="${S.tab === g.id}"><svg aria-hidden="true"><use href="#ridge"/></svg><span>${esc(g.nome)}<small>${esc(sub)}</small></span></button>`;
   }).join('');
@@ -733,10 +745,10 @@ function areaStats(g, F) {
   const fz = avg(vv.map(([, r]) => r.fzmin).filter(x => x != null)), gw = avg(vv.map(([, r]) => r.gmax).filter(x => x != null));
   const sn = vv.filter(([, r]) => r.snow >= 0.05).length;
   const iso = addDays(todayISO(), S.day);
-  const city = g.id === 'ita';
+  const city = g.id === 'ita' || (g.id === 'mie' && MODE === 'meteo');
   const lab = city ? STC : ST;
   let h = `<h2>${esc(g.nome)} <small>${dayName(iso, S.day)} · livello ${LV[S.lv].n.toLowerCase()}</small></h2>`;
-  if (!g.punti.length) return h + `<p class="why">Qui compaiono i luoghi che salvi con la stella. Cerca una cima o un paese in alto, oppure tocca la mappa in un punto qualsiasi.</p>`;
+  if (!g.punti.length) return h + `<p class="why">${MODE === 'meteo' ? 'Qui compaiono le città e i paesi che salvi con la stella. Cerca un luogo in alto, oppure tocca la mappa in un punto qualsiasi.' : 'Qui compaiono le cime, i rifugi e i luoghi di montagna che salvi con la stella. Cerca una cima in alto, oppure tocca la mappa in un punto qualsiasi.'}</p>`;
   const sera = res.filter(r => r && r.st === -2).length;
   if (!tot && sera) return h + `<p class="why">È sera: per oggi la luce è finita in tutta la zona e il semaforo valuta solo le ore di luce.</p><button class="pbtn tomo2" data-day="1">Guarda domani</button>`;
   if (!tot) return h + `<p class="why">${F && F.err ? 'Previsioni non disponibili.' : 'Carico le previsioni…'}</p>`;
@@ -815,7 +827,7 @@ function initMap() {
     const b = ev.popup.getElement().querySelector('.pbtn'); if (!b) return;
     b.addEventListener('click', () => {
       map.closePopup();
-      openPoint({n: 'Punto sulla mappa', t: 'r', lat: +b.dataset.lat, lon: +b.dataset.lon, el: null, a: `${b.dataset.lat.replace('.', ',')}, ${b.dataset.lon.replace('.', ',')}`, tmp: 1});
+      openPoint({n: 'Punto sulla mappa', t: MODE === 'meteo' ? 'p' : 'r', lat: +b.dataset.lat, lon: +b.dataset.lon, el: null, a: `${b.dataset.lat.replace('.', ',')}, ${b.dataset.lon.replace('.', ',')}`, tmp: 1});
     });
   });
 }
@@ -1000,6 +1012,39 @@ function toggleWind(on) {
   if (on) windGrid(); syncPanel(); legend();
 }
 /* ---------------------------------------------------------------- caricamento */
+const ICO_SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', ICO_MON = '<path d="M2 20l6-11 4 6 3-4 7 9z"/>';
+// I livelli "da montagna" (sentieri, quote, pendenze, zero termico, neve) si mettono da parte in Meteo e si rimettono in Montagna.
+function parkLayers(park, silent) {
+  if (park) {
+    if (S.trails || S.quota || S.slope || S.pm === 'zt' || S.pm === 'neve') S.lay = {trails: S.trails, quota: S.quota, slope: S.slope, pm: S.pm};
+    if (S.trails) { if (silent) S.trails = false; else toggleTrails(false); }
+    if (S.quota) { if (silent) S.quota = false; else toggleTerrain('quota', false); }
+    if (S.slope) { if (silent) S.slope = false; else toggleTerrain('slope', false); }
+    if (S.pm === 'zt' || S.pm === 'neve') S.pm = 'meteo';
+  } else if (S.lay) {
+    const l = S.lay; S.lay = null;
+    if (l.trails) toggleTrails(true); if (l.quota) toggleTerrain('quota', true); if (l.slope) toggleTerrain('slope', true);
+    if (l.pm && l.pm !== 'meteo') S.pm = l.pm;
+  }
+  save(); if (!silent) syncPanel();
+}
+function applyMode() {
+  const m = MODE === 'meteo';
+  document.body.classList.toggle('mod-meteo', m); document.body.classList.toggle('mod-mon', !m);
+  document.querySelectorAll('#mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === MODE));
+  $('lead').textContent = LEAD[MODE];
+  $('q').placeholder = m ? 'Cerca una città o un paese…' : 'Cerca una cima, un rifugio, un paese…';
+  const bar = k => document.querySelector(`#tabbar [data-go=${k}]`), set = (k, txt, ico) => { const b = bar(k); b.querySelector('span').textContent = txt; if (ico) b.querySelector('svg').innerHTML = ico; };
+  set('zone', m ? 'Meteo' : 'Zone', m ? ICO_SUN : ICO_MON); set('mode', m ? 'Montagna' : 'Meteo', m ? ICO_MON : ICO_SUN);
+}
+function setMode(m) {
+  if (m === MODE) return;
+  if (MODE === 'mon' && S.tab !== 'mie') S.tabMon = S.tab;
+  MODE = m; delete FC.mie;
+  parkLayers(m === 'meteo');
+  S.tab = m === 'meteo' ? 'ita' : (S.tabMon && TABS_OF.mon.includes(S.tabMon) ? S.tabMon : 'sib'); SHOWALL = false; save();
+  closeSheet(); applyMode(); window.scrollTo({top: 0}); show(true);
+}
 async function loadGroup(id, force) {
   const g = group(id);
   if (!g.punti.length) { FC[id] = {pts: [], t: Date.now()}; return; }
@@ -1571,14 +1616,18 @@ async function search(q) {
 function pickResult(r) {
   $('res').hidden = true; $('q').value = '';
   const mt = /^(MT|MTS|PK|PKS|HLL|HLLS)$/.test(r.feature_code || ''), pass = r.feature_code === 'PASS';
-  openPoint({n: r.name, t: mt ? 'v' : pass ? 'r' : 'p', lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), el: (mt || pass) && r.elevation != null ? Math.round(r.elevation) : null, a: [r.admin2, r.admin1].filter(Boolean).join(', '), tmp: 1});
+  const pt = {n: r.name, t: mt ? 'v' : pass ? 'r' : 'p', lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), el: (mt || pass) && r.elevation != null ? Math.round(r.elevation) : null, a: [r.admin2, r.admin1].filter(Boolean).join(', '), tmp: 1};
+  if (MODE === 'meteo' && !simple(pt, r.elevation)) setMode('mon');
+  openPoint(pt);
 }
 function locate() {
   if (!navigator.geolocation) return toast('Posizione non disponibile su questo dispositivo');
   toast('Cerco la tua posizione…');
   navigator.geolocation.getCurrentPosition(pos => {
     const c = pos.coords, alt = c.altitude != null && (c.altitudeAccuracy == null || c.altitudeAccuracy < 60) ? Math.round(c.altitude) : null;
-    openPoint({n: 'La mia posizione', t: alt != null && alt >= 1500 ? 'r' : 'p', lat: +c.latitude.toFixed(4), lon: +c.longitude.toFixed(4), el: alt, a: alt != null ? 'quota dal GPS' : 'quota del terreno', tmp: 1});
+    const pt = {n: 'La mia posizione', t: alt != null && alt >= 1500 ? 'r' : 'p', lat: +c.latitude.toFixed(4), lon: +c.longitude.toFixed(4), el: alt, a: alt != null ? 'quota dal GPS' : 'quota del terreno', tmp: 1};
+    if (MODE === 'meteo' && !simple(pt, alt)) setMode('mon');
+    openPoint(pt);
   }, () => toast('Non ho il permesso di usare la posizione'), {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
 }
 function toggleFav(p) {
@@ -1597,7 +1646,7 @@ document.addEventListener('click', e => {
   if (!b) { if (!e.target.closest('.srch')) $('res').hidden = true; return; }
   if (b.dataset.lv) { S.lv = b.dataset.lv; save(); renderTop(); renderTabs(); renderList(); renderPins(false); renderUpd(); if (sel) { shTab = shTab === 'prof' && S.lv === 'p' ? 'tips' : shTab; loadDetail(sel).then(renderSheet); renderSheet(); } return; }
   if (b.dataset.day) { S.day = +b.dataset.day; save(); renderTop(); renderTabs(); renderList(); renderPins(false); if (S.all) toggleAlerts(true); if (S.wind) drawWind(); legend(); if (sel) renderSheet(); return; }
-  if (b.dataset.tab) { S.tab = b.dataset.tab; SHOWALL = false; save(); closeSheet(); show(true); return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; if (MODE === 'mon' && S.tab !== 'mie') S.tabMon = S.tab; SHOWALL = false; save(); closeSheet(); show(true); return; }
   if (b.dataset.st) { shTab = b.dataset.st; renderSheet(); return; }
   if (b.dataset.r != null) return pickResult(search.R[+b.dataset.r]);
   if (b.id === 'refresh') return refreshAll(true);
@@ -1616,8 +1665,9 @@ document.getElementById('tabbar').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
   if (go === 'gps') return locate();
+  if (go === 'mode') return setMode(MODE === 'meteo' ? 'mon' : 'meteo');
   if (go === 'cerca') { window.scrollTo({top: 0, behavior: 'smooth'}); setTimeout(() => $('q').focus(), 350); return; }
-  const el = {zone: $('tabs'), mappa: $('mapwrap'), elenco: $('stats')}[go];
+  const el = {zone: $('tabs'), mappa: $('mapwrap'), elenco: $('stats')}[go]; if (!el) return;
   window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth'});
 });
 const tbSec = [['zone', 'tabs'], ['mappa', 'mapwrap'], ['elenco', 'stats']];
@@ -1629,6 +1679,7 @@ function tbActive() {
 }
 addEventListener('scroll', () => { if (!tbActive.r) tbActive.r = requestAnimationFrame(() => { tbActive.r = 0; tbActive(); }); }, {passive: true});
 tbActive();
+$('mode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
 $('shx').onclick = () => closeSheet(); $('back').onclick = () => closeSheet(); $('shs').onclick = () => sel && toggleFav(sel);
 // Sul telefono la scheda si chiude anche trascinandola giù dalla testata.
 { let y0 = null, dy = 0; const sh = $('sheet'), hd = sh.querySelector('.shd');
@@ -1648,7 +1699,7 @@ $('shb').addEventListener('click', e => {
   if (e.target.id === 'msgshare') { const t = $('tripmsg').value; if (navigator.share) navigator.share({text: t}).catch(() => {}); else copyText(t, $('tripmsg')); }
   if (e.target.dataset.copy) copyText(e.target.dataset.copy);
   const vb = e.target.closest && e.target.closest('[data-vista]');
-  if (vb && sel) { S.vista = S.vista || {}; S.vista[vkey(sel)] = vb.dataset.vista; save(); shTab = shTab === 'prof' || shTab === 'trip' ? 'now' : shTab; renderSheet(); renderList(); renderPins(); }
+  if (vb && sel) { S.vista = S.vista || {}; S.vista[vkey(sel)] = vb.dataset.vista; delete FC.mie; save(); shTab = shTab === 'prof' || shTab === 'trip' ? 'now' : shTab; renderSheet(); renderList(); renderPins(); }
 });
 $('shb').addEventListener('input', e => { if (e.target.id === 'tripmsg') { const a = $('msgwa'); if (a) a.href = 'https://wa.me/?text=' + encodeURIComponent(e.target.value); } });
 $('shb').addEventListener('input', e => { if (e.target.id === 'prng') { shProf.i = +e.target.value; const y = $('sheet').scrollTop; renderSheet(); $('sheet').scrollTop = y; $('prng').focus(); } });
@@ -1712,7 +1763,8 @@ setInterval(tick, 60e3);
   renderTop();
   initMap();
   try { GROUPS = (await getJSON('punti.json')).j.gruppi; GROUPS.forEach(g => g.punti.forEach(p => { if (p.t === 'p') p.base = 1; })); } catch (e) { $('list').innerHTML = '<div class="empty">Non riesco a leggere l\'elenco dei luoghi. Riapri l\'app con la rete attiva.</div>'; return; }
-  if (!allGroups().some(g => g.id === S.tab)) S.tab = 'sib';
+  if (S.tab !== 'mie' && TABS_OF.mon.includes(S.tab)) S.tabMon = S.tab;
+  S.tab = 'ita'; parkLayers(true, true); applyMode();
   getJSON('dati/allerte.json').then(r => { ALR = r.j; renderList(); if (S.all) toggleAlerts(true); }).catch(() => {});
   getJSON('dati/stato.json').then(r => { const s = r.j; if (s && Array.isArray(s.ensemble) && s.ensemble.length) ENSOK = s.ensemble; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});
   if (S.base === 'str') setBase('str');
