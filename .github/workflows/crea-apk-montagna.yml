@@ -1,4 +1,4 @@
-# Costruisce l'APK del Taccuino di Montagna (telefono e televisore Android).
+# Costruisce l'APK di My weather Pro (telefono e televisore Android).
 # Avvio: scheda "Actions" → "Crea l'APK Montagna" → "Run workflow".
 name: Crea l'APK Montagna
 on:
@@ -29,17 +29,17 @@ jobs:
       - name: Costruisci l'APK
         run: gradle -p android-montagna assembleRelease -PbaseUrl="${{ steps.url.outputs.base }}" -Pvc="${{ github.run_number }}" --no-daemon
       - name: Prepara il file
-        run: cp android-montagna/app/build/outputs/apk/release/app-release.apk Taccuino-di-Montagna.apk
+        run: cp android-montagna/app/build/outputs/apk/release/app-release.apk My-Weather-Pro.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Taccuino-di-Montagna
-          path: Taccuino-di-Montagna.apk
+          name: My-Weather-Pro
+          path: My-Weather-Pro.apk
       - name: Pubblica nei Releases (indirizzo fisso)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete montagna-apk --yes --cleanup-tag || true
-          gh release create montagna-apk Taccuino-di-Montagna.apk \
-            --title "Taccuino di Montagna (versione 1.0.${{ github.run_number }})" \
+          gh release create montagna-apk My-Weather-Pro.apk \
+            --title "My weather Pro (versione 1.0.${{ github.run_number }})" \
             --notes "APK per telefono e televisore Android. Installalo sopra la versione precedente: livello e punti salvati restano." \
             --latest=false
