@@ -1,6 +1,6 @@
-# Rapporto del Taccuino di Montagna
+# Rapporto di My weather Pro
 
-Controllo del 2026-12-14T21:36Z: **qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)**.
+Controllo del 2026-12-21T12:20Z: **qualcosa da guardare nel rapporto (tools/rapporto_montagna.md)**.
 
 ## Punti
 
