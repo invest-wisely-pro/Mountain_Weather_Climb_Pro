@@ -50,3 +50,11 @@
 - Il pacchetto Android mantiene lo stesso identificativo interno, quindi la nuova APK si installa sopra la vecchia senza perdere i luoghi salvati.
 - I nomi dei workflow su GitHub restano quelli di prima.
 - Service worker montagna-2.4.
+
+## 2.5 — Ricerca più ampia e regione su ogni luogo
+- La ricerca ora cerca in tre fonti insieme, senza chiavi: i luoghi del Taccuino, Open-Meteo (località e rilievi) e OpenStreetMap tramite Photon. Trova anche passi, forcelle e selle, sorgenti e fonti, rifugi, bivacchi e ripari, laghi, valli, ghiacciai, grotte, cascate e belvedere, oltre a cime e paesi.
+- I risultati dicono di che cosa si tratta ("passo", "forcella / sella", "fonte", "rifugio"…), la zona e la regione. Per i luoghi di montagna trovati con la ricerca la quota si legge da Open-Meteo (modello del terreno).
+- Se OpenStreetMap non risponde, la ricerca funziona comunque con il Taccuino e Open-Meteo e lo dice.
+- **Regione su ogni luogo**, calcolata dai confini ufficiali (montagna/dati/regioni.json), non dal servizio di ricerca: Monte Sibilla è in Marche. Vicino a un confine (circa 1 km) scrive entrambe le regioni, per esempio "Marche / Umbria" per il Vettore.
+- tools/montagna_regioni.py costruisce il file dei confini (si lancia a mano, di rado). Il controllo del lunedì aggiorna la regione di ogni luogo nel punti.json.
+- Service worker montagna-2.5.

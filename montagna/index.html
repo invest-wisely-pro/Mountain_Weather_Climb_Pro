@@ -786,7 +786,7 @@ function cardHTML(p, i, F, g) {
   }
   const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
   return `<article class="card ${city ? 'sn' : 's' + st}${sel && sel.lat === p.lat && sel.lon === p.lon ? ' on' : ''}" data-i="${i}">
-    <div class="ch"><div><h3>${esc(p.n)}</h3><small>${esc(p.a || TYP[p.t])} · ${E != null ? r0(E) + ' m' : ''}${!city ? ' · ' + TYP[p.t] : ''}</small></div>${city ? `<span class="pill sn">${di && di.wc != null ? wx(di.wc, 1)[1] : ''}</span>` : `<span class="pill s${st}">${ST[st]}</span>`}</div>
+    <div class="ch"><div><h3>${esc(p.n)}</h3><small>${esc(luogo(p) || TYP[p.t])} · ${E != null ? r0(E) + ' m' : ''}${!city ? ' · ' + (p.k || TYP[p.t]) : ''}</small></div>${city ? `<span class="pill sn">${di && di.wc != null ? wx(di.wc, 1)[1] : ''}</span>` : `<span class="pill s${st}">${ST[st]}</span>`}</div>
     ${body}
     <div class="cact"><button class="pri" data-act="open">Previsioni</button>${p.cam ? `<a class="cbtn" href="${esc(safeUrl(p.cam[0].u))}" target="_blank" rel="noopener">Webcam ↗</a>` : ''}<button data-act="map">Sulla mappa</button><button class="star" data-act="fav" aria-pressed="${fav}">${fav ? '★ Salvato' : '☆ Salva'}</button></div></article>`;
 }
@@ -1232,7 +1232,7 @@ function renderSheet(loading) {
   const D = DET[keyOf(p)], F = D && D.F;
   const E = F ? F.elevation : p.el;
   $('shn').textContent = p.n;
-  $('shm').innerHTML = `${esc(p.a || '')}${E != null ? ' · ' + r0(E) + ' m' : ''} · ${TYP[p.t]}${D && D.off ? ' · <span style="color:var(--warn)">dati salvati, senza rete</span>' : ''}`;
+  $('shm').innerHTML = `${esc(luogo(p))}${E != null ? ' · ' + r0(E) + ' m' : ''} · ${p.k || TYP[p.t]}${D && D.off ? ' · <span style="color:var(--warn)">dati salvati, senza rete</span>' : ''}`;
   const fav = S.fav.some(f => f.lat === p.lat && f.lon === p.lon);
   $('shs').setAttribute('aria-pressed', fav); $('shs').textContent = fav ? '★' : '☆';
   const tabs = [['now', 'Adesso'], ['hrs', 'Ora per ora'], ['meteo', 'Meteogramma'], ['days', '7 giorni'], ['prof', 'In quota'], ['trip', 'Escursione'], ['tips', 'Consigli']].filter(t => !simple(p, E) || (t[0] !== 'prof' && t[0] !== 'trip'));
@@ -1600,25 +1600,98 @@ function sos() {
 }
 
 /* ---------------------------------------------------------------- ricerca e posizione */
-let qT = 0;
+let qT = 0, qN = 0;
+const NORM = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const ELEV = 'https://api.open-meteo.com/v1/elevation', PHOTON = 'https://photon.komoot.io/api/';
+// Cosa cercare su OpenStreetMap (via Photon): cime, passi, forcelle, sorgenti e fonti, rifugi e bivacchi, laghi, valli, ghiacciai, grotte, cascate e i luoghi abitati.
+const PH_NAT = {peak: ['v', 'cima'], volcano: ['v', 'vulcano'], saddle: ['r', 'forcella / sella'], spring: ['r', 'sorgente'], hot_spring: ['r', 'sorgente termale'], water: ['r', 'lago / specchio d\'acqua'], valley: ['r', 'valle'], glacier: ['r', 'ghiacciaio'], cave_entrance: ['r', 'grotta'], ridge: ['r', 'cresta']};
+const PH_TUR = {alpine_hut: ['r', 'rifugio'], wilderness_hut: ['r', 'bivacco'], viewpoint: ['r', 'belvedere'], camp_site: ['r', 'campeggio']};
+const PH_AME = {shelter: ['r', 'riparo'], drinking_water: ['r', 'fonte']};
+function phKind(pr) {
+  const k = pr.osm_key, v = pr.osm_value;
+  if (k === 'natural') return PH_NAT[v] || null;
+  if (k === 'mountain_pass') return ['r', 'passo'];
+  if (k === 'tourism') return PH_TUR[v] || null;
+  if (k === 'amenity') return PH_AME[v] || null;
+  if (k === 'waterway') return v === 'waterfall' ? ['r', 'cascata'] : null;
+  if (k === 'place') return ['p', ''];
+  return null;
+}
+async function phSearch(q) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
+  try {
+    const r = await fetch(`${PHOTON}?q=${encodeURIComponent(q)}&limit=20&lang=it&bbox=6.5,35.4,18.9,47.2`, {signal: ac.signal});
+    if (!r.ok) throw new Error(r.status);
+    const out = [];
+    for (const f of (await r.json()).features || []) {
+      const pr = f.properties || {}, c = f.geometry && f.geometry.coordinates, kd = phKind(pr);
+      if (!pr.name || !c || !kd || (pr.countrycode && pr.countrycode !== 'IT')) continue;
+      out.push({name: pr.name, lat: +c[1].toFixed(4), lon: +c[0].toFixed(4), t: kd[0], k: kd[1], a: pr.city || pr.county || pr.district || '', reg: pr.state || ''});
+    }
+    return out;
+  } finally { clearTimeout(to); }
+}
+async function geoSearch(q) {
+  const {j} = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=10&language=it&format=json&countryCode=IT`);
+  return (j.results || []).map(r => {
+    const code = r.feature_code || '', mt = /^(MT|MTS|PK|PKS|HLL|HLLS)$/.test(code), pass = code === 'PASS', lago = /^(LK|LKS|SPNG|GLCR)$/.test(code);
+    return {name: r.name, lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), el: r.elevation != null ? Math.round(r.elevation) : null,
+      t: mt ? 'v' : pass || lago ? 'r' : 'p', k: mt ? 'cima' : pass ? 'valico' : code === 'LK' || code === 'LKS' ? 'lago' : code === 'SPNG' ? 'sorgente' : code === 'GLCR' ? 'ghiacciaio' : '',
+      a: r.admin3 || r.admin2 || '', reg: r.admin1 || ''};
+  });
+}
+const kmTra = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
 async function search(q) {
-  const box = $('res');
+  const box = $('res'), id = ++qN;
   if (q.length < 2) { box.hidden = true; return; }
   box.hidden = false; box.innerHTML = '<p>Cerco…</p>';
-  try {
-    const {j} = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=8&language=it&format=json&countryCode=IT`);
-    const R = j.results || [];
-    search.R = R;
-    box.innerHTML = '<div class="rh"><b>Risultati</b><button id="resx" aria-label="Chiudi i risultati">✕</button></div>' + (R.length ? R.map((r, k) => { const mt = /^(MT|MTS|PK|PKS|HLL|HLLS|PASS)$/.test(r.feature_code || ''); return `<button data-r="${k}"><b>${esc(r.name)}</b><small>${esc([r.admin2, r.admin1].filter(Boolean).join(', '))}${r.elevation != null ? ' · ' + r0(r.elevation) + ' m' : ''}${mt ? ' · ' + (r.feature_code === 'PASS' ? 'valico' : 'cima') : ''}</small></button>`; }).join('') : '<p>Nessun luogo trovato in Italia con questo nome.</p>');
-  } catch (e) { box.innerHTML = '<p>Ricerca non disponibile: controlla la connessione.</p>'; }
+  const nq = NORM(q);
+  // 1) i luoghi del Taccuino (cime, rifugi, valichi, basi)
+  const cur = [];
+  for (const g of GROUPS) for (const p of g.punti) if (NORM(p.n).includes(nq)) cur.push({name: p.n, lat: p.lat, lon: p.lon, el: p.el, t: p.t, k: p.t === 'p' || p.t === 'c' ? '' : TYP[p.t], a: p.a || '', cur: p});
+  // 2) Open-Meteo (località e rilievi) e OpenStreetMap (passi, forcelle, fonti, rifugi, valli, laghi): insieme
+  const [g, ph] = await Promise.allSettled([geoSearch(q), phSearch(q)]);
+  if (id !== qN) return;
+  const tutti = [...cur, ...(ph.status === 'fulfilled' ? ph.value : []), ...(g.status === 'fulfilled' ? g.value : [])], R = [];
+  for (const r of tutti) {
+    const dup = R.find(x => NORM(x.name) === NORM(r.name) && kmTra(x, r) < 2.5);
+    if (dup) { if (!dup.k && r.k) dup.k = r.k; if (dup.el == null && r.el != null) dup.el = r.el; if (!dup.reg && r.reg) dup.reg = r.reg; continue; }
+    R.push(r);
+  }
+  // se ci sono risultati che contengono davvero le parole cercate, si tengono solo quelli (altrimenti restano anche i simili, per gli errori di battitura)
+  const tk = nq.split(' ').filter(Boolean), pieno = R.filter(r => { const n = NORM(r.name).split(' '); return tk.every(t => n.some(w => w.startsWith(t))); });
+  if (pieno.length) R.splice(0, R.length, ...pieno);
+  const rank = r => (r.cur ? 0 : 3) + (NORM(r.name).startsWith(nq) ? 0 : 1.5) + (r.t === 'p' ? 0.6 : 0);
+  R.sort((a, b) => rank(a) - rank(b)); R.length = Math.min(R.length, 10);
+  search.R = R;
+  if (!R.length && g.status === 'rejected' && ph.status === 'rejected') { box.innerHTML = '<p>Ricerca non disponibile: controlla la connessione.</p>'; return; }
+  box.innerHTML = '<div class="rh"><b>Risultati</b><button id="resx" aria-label="Chiudi i risultati">✕</button></div>' + (R.length ? R.map((r, k) => {
+    const reg = regDi(r.lat, r.lon).join(' / ') || r.reg, parts = [r.k, r.a && !(reg || '').includes(r.a) ? r.a : '', reg, r.el != null && r.t !== 'p' ? r0(r.el) + ' m' : ''].filter(Boolean);
+    return `<button data-r="${k}"><b>${esc(r.name)}</b><small>${esc(parts.join(' · '))}</small></button>`;
+  }).join('') : '<p>Nessun luogo trovato in Italia con questo nome.</p>') + (ph.status === 'rejected' ? '<p class="note">Passi, forcelle e fonti non disponibili ora: la ricerca su OpenStreetMap non risponde.</p>' : '');
 }
-function pickResult(r) {
+async function pickResult(r) {
   $('res').hidden = true; $('q').value = '';
-  const mt = /^(MT|MTS|PK|PKS|HLL|HLLS)$/.test(r.feature_code || ''), pass = r.feature_code === 'PASS';
-  const pt = {n: r.name, t: mt ? 'v' : pass ? 'r' : 'p', lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), el: (mt || pass) && r.elevation != null ? Math.round(r.elevation) : null, a: [r.admin2, r.admin1].filter(Boolean).join(', '), tmp: 1};
-  if (MODE === 'meteo' && !simple(pt, r.elevation)) setMode('mon');
+  if (r.cur) { if (MODE === 'meteo' && !simple(r.cur, r.cur.el)) setMode('mon'); return openPoint(r.cur); }
+  let el = r.el ?? null;
+  if (el == null) { try { const {j} = await getJSON(`${ELEV}?latitude=${r.lat}&longitude=${r.lon}`); if (j.elevation && j.elevation[0] != null) el = Math.round(j.elevation[0]); } catch (e) {} }
+  const pt = {n: r.name, t: r.t, k: r.k || '', lat: r.lat, lon: r.lon, el: r.t === 'p' ? null : el, a: r.a || '', tmp: 1};
+  if (MODE === 'meteo' && !simple(pt, el)) setMode('mon');
   openPoint(pt);
 }
+// Regione di un luogo, dai confini ufficiali (dati/regioni.json): vicino a un confine scrive anche la regione accanto.
+let REG = null; const REGC = {};
+const inFlat = (x, y, a) => { let c = false; for (let i = 0, j = a.length / 2 - 1; i < a.length / 2; j = i++) { const xi = a[2 * i], yi = a[2 * i + 1], xj = a[2 * j], yj = a[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+function regDi(lat, lon) {
+  if (!REG) return [];
+  const key = lat.toFixed(3) + ',' + lon.toFixed(3); if (REGC[key]) return REGC[key];
+  const hit = (x, y) => { for (const q of REG.p) { const b = q.b; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; if (inFlat(x, y, q.o) && !q.h.some(h => inFlat(x, y, h))) return REG.n[q.r]; } return null; };
+  const x = lon * REG.u, y = lat * REG.u, out = [], c = hit(x, y); if (c) out.push(c);
+  for (const [dy, dx] of [[9, 0], [-9, 0], [0, 12], [0, -12]]) { const r = hit(x + dx, y + dy); if (r && !out.includes(r)) out.push(r); }
+  return REGC[key] = out;
+}
+// "Montemonaco · Marche": zona e regione di un luogo.
+function luogo(p) { const reg = regDi(p.lat, p.lon).join(' / ') || p.r || ''; return [p.a && !reg.split(' / ').includes(p.a) ? p.a : '', reg].filter(Boolean).join(' · '); }
 function locate() {
   if (!navigator.geolocation) return toast('Posizione non disponibile su questo dispositivo');
   toast('Cerco la tua posizione…');
@@ -1632,7 +1705,7 @@ function locate() {
 function toggleFav(p) {
   const k = S.fav.findIndex(f => f.lat === p.lat && f.lon === p.lon);
   if (k >= 0) { S.fav.splice(k, 1); toast('Tolto dai miei punti'); }
-  else { S.fav.push({n: p.n === 'Punto sulla mappa' || p.n === 'La mia posizione' ? `${p.n} (${p.lat}, ${p.lon})` : p.n, t: p.t, base: p.base, lat: p.lat, lon: p.lon, el: p.el ?? null, a: p.a || '', i: p.i, cam: p.cam}); toast('Salvato nei miei punti'); }
+  else { S.fav.push({n: p.n === 'Punto sulla mappa' || p.n === 'La mia posizione' ? `${p.n} (${p.lat}, ${p.lon})` : p.n, t: p.t, k: p.k, r: p.r, base: p.base, lat: p.lat, lon: p.lon, el: p.el ?? null, a: p.a || '', i: p.i, cam: p.cam}); toast('Salvato nei miei punti'); }
   save(); delete FC.mie; renderTabs();
   if (S.tab === 'mie') show(false); else renderList();
   if (sel) renderSheet();
@@ -1763,6 +1836,7 @@ setInterval(tick, 60e3);
   if (S.tab !== 'mie' && TABS_OF.mon.includes(S.tab)) S.tabMon = S.tab;
   S.tab = 'ita'; parkLayers(true, true); applyMode();
   getJSON('dati/allerte.json').then(r => { ALR = r.j; renderList(); if (S.all) toggleAlerts(true); }).catch(() => {});
+  getJSON('dati/regioni.json').then(r => { REG = r.j; try { renderList(); } catch (e) {} }).catch(() => {});
   getJSON('dati/stato.json').then(r => { const s = r.j; if (s && Array.isArray(s.ensemble) && s.ensemble.length) ENSOK = s.ensemble; $('stato').textContent = s && s.controllo ? `Ultimo controllo automatico dei punti e dei servizi: ${s.controllo.slice(0, 10).split('-').reverse().join('/')}, ${s.esito}.` : ''; }).catch(() => {});
   if (S.base === 'str') setBase('str');
   syncPanel();

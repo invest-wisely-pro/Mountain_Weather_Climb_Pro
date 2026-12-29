@@ -5,7 +5,7 @@ out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(B, '..', 'My-Weather-Pr
 s = open(os.path.join(B, 'index.html'), encoding='utf-8').read()
 rd = lambda f: open(os.path.join(B, f), encoding='utf-8').read()
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-emb = {k: json.loads(rd(k)) for k in ['punti.json', 'dati/allerte.json', 'dati/stato.json']}
+emb = {k: json.loads(rd(k)) for k in ['punti.json', 'dati/allerte.json', 'dati/stato.json', 'dati/regioni.json']}
 ico = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(B, 'icons/icon-192.png'), 'rb').read()).decode()
 rep = [('<link rel="manifest" href="manifest.webmanifest">\n', ''),
        ('<link rel="stylesheet" href="lib/leaflet.css">', '<style>' + rd('lib/leaflet.css') + '</style>'),

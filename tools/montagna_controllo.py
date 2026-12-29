@@ -393,6 +393,16 @@ def main():
     prima = json.dumps(dati, ensure_ascii=False, sort_keys=True)
     righe_p, righe_s = [], []
     sp, du = controlla_punti(dati, righe_p)
+    try:  # regione di ogni luogo, dai confini ufficiali (montagna/dati/regioni.json): se il luogo si sposta, si aggiorna
+        from montagna_regioni import regioni_di
+        R = json.load(open(os.path.join(BASE, 'montagna', 'dati', 'regioni.json'), encoding='utf-8'))
+        for g in dati['gruppi']:
+            for pt in g['punti']:
+                r = ' / '.join(regioni_di(pt['lat'], pt['lon'], R))
+                if r and pt.get('r') != r:
+                    pt['r'] = r
+    except Exception as e:
+        righe_p.append(f'- ⚠️ Regioni non aggiornate: {e}')
     if json.dumps(dati, ensure_ascii=False, sort_keys=True) != prima:
         open(PUNTI, 'w', encoding='utf-8').write(json.dumps(dati, ensure_ascii=False, indent=1) + '\n')
     man, prob = controlla_servizi(righe_s)

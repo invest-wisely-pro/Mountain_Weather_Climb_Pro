@@ -22,7 +22,8 @@
       }
      ],
      "osm": "node/26864002",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Cima del Redentore",
@@ -32,7 +33,8 @@
      "lon": 13.2539,
      "a": "Cresta del Vettore",
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Umbria / Marche"
     },
     {
      "n": "Pizzo del Diavolo",
@@ -42,7 +44,8 @@
      "lon": 13.2561,
      "a": "Cresta del Vettore",
      "osm": "node/879298372",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche / Umbria"
     },
     {
      "n": "Lago di Pilato",
@@ -53,7 +56,8 @@
      "a": "Sotto il Vettore",
      "i": "Piccolo lago glaciale chiuso tra le cime del Vettore: a fine estate può ridursi a due pozze.",
      "osm": "way/58323434",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche / Umbria"
     },
     {
      "n": "Rifugio Zilioli",
@@ -63,7 +67,8 @@
      "lon": 13.2633,
      "a": "Forca delle Ciaule",
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche / Umbria"
     },
     {
      "n": "Forca di Presta",
@@ -79,7 +84,8 @@
       }
      ],
      "osm": "node/687139354",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche / Umbria"
     },
     {
      "n": "Castelluccio di Norcia",
@@ -93,7 +99,8 @@
        "n": "Pian Grande (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/umbria/perugia/castelluccio-di-norcia.html"
       }
-     ]
+     ],
+     "r": "Umbria"
     },
     {
      "n": "Monte Argentella",
@@ -103,7 +110,8 @@
      "lon": 13.2436,
      "a": "Cresta centrale",
      "osm": "node/817892972",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Umbria / Marche"
     },
     {
      "n": "Monte Porche",
@@ -113,7 +121,8 @@
      "lon": 13.2314,
      "a": "Cresta centrale",
      "osm": "node/807151572",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Monte Sibilla",
@@ -123,7 +132,8 @@
      "lon": 13.2631,
      "a": "Montemonaco",
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Monte Priora",
@@ -133,7 +143,8 @@
      "lon": 13.2423,
      "a": "Pizzo della Regina",
      "osm": "node/807087312",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Pizzo Berro",
@@ -143,7 +154,8 @@
      "lon": 13.2229,
      "a": "Gruppo del Bove",
      "osm": "node/807151581",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Monte Bove Nord",
@@ -159,7 +171,8 @@
       }
      ],
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Rifugio del Fargno",
@@ -169,7 +182,8 @@
      "lon": 13.2564,
      "a": "Forcella del Fargno",
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Monte Castel Manardo",
@@ -185,7 +199,8 @@
       }
      ],
      "osm": "node/2464105170",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Forca Canapine",
@@ -195,7 +210,8 @@
      "lon": 13.2081,
      "a": "Norcia · Arquata",
      "osm": "",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche / Umbria"
     },
     {
      "n": "Frontignano",
@@ -212,21 +228,24 @@
        "n": "Le Saliere, 1551 m (Skiresort.info)",
        "u": "https://www.skiresort.info/ski-resort/frontignano-360-ussita/webcams/wcn62317"
       }
-     ]
+     ],
+     "r": "Marche"
     },
     {
      "n": "Montemonaco",
      "t": "p",
      "lat": 42.8989,
      "lon": 13.3269,
-     "a": "Versante marchigiano"
+     "a": "Versante marchigiano",
+     "r": "Marche"
     },
     {
      "n": "Visso",
      "t": "p",
      "lat": 42.9306,
      "lon": 13.0883,
-     "a": "Valnerina"
+     "a": "Valnerina",
+     "r": "Marche"
     },
     {
      "n": "Norcia",
@@ -239,7 +258,8 @@
        "n": "Piazza San Benedetto (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/umbria/perugia/norcia.html"
       }
-     ]
+     ],
+     "r": "Umbria"
     }
    ]
   },
@@ -263,7 +283,8 @@
       }
      ],
      "osm": "node/9922548051",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Abruzzo"
     },
     {
      "n": "Campo Imperatore",
@@ -283,7 +304,8 @@
       }
      ],
      "osm": "node/518506445",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Abruzzo"
     },
     {
      "n": "Monte Amaro",
@@ -299,7 +321,8 @@
       }
      ],
      "osm": "node/26863786",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Abruzzo"
     },
     {
      "n": "Monte Velino",
@@ -315,7 +338,8 @@
       }
      ],
      "osm": "node/26863998",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Abruzzo"
     },
     {
      "n": "Monte Gorzano",
@@ -325,7 +349,8 @@
      "lon": 13.3972,
      "a": "Monti della Laga",
      "osm": "node/26863873",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Abruzzo / Lazio"
     },
     {
      "n": "Monte Terminillo",
@@ -345,7 +370,8 @@
       }
      ],
      "osm": "node/26863987",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Lazio"
     },
     {
      "n": "Monte Miletto",
@@ -355,7 +381,8 @@
      "lon": 14.3721,
      "a": "Matese",
      "osm": "node/1887062736",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Molise / Campania"
     },
     {
      "n": "Monte Catria",
@@ -365,7 +392,8 @@
      "lon": 12.7043,
      "a": "Appennino umbro-marchigiano",
      "osm": "node/26863815",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Marche"
     },
     {
      "n": "Monte Amiata",
@@ -375,7 +403,8 @@
      "lon": 11.6249,
      "a": "Toscana",
      "osm": "node/6135166710",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Toscana"
     },
     {
      "n": "Monte Pisanino",
@@ -384,7 +413,8 @@
      "lat": 44.1342,
      "lon": 10.2136,
      "a": "Alpi Apuane",
-     "osm": "node/26863936"
+     "osm": "node/26863936",
+     "r": "Toscana"
     },
     {
      "n": "Monte Cimone",
@@ -404,7 +434,8 @@
       }
      ],
      "osm": "node/26863828",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Emilia-Romagna"
     },
     {
      "n": "Corno alle Scale",
@@ -414,7 +445,8 @@
      "lon": 10.8302,
      "a": "Appennino bolognese",
      "osm": "node/535301158",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Emilia-Romagna / Toscana"
     }
    ]
   },
@@ -442,7 +474,8 @@
       }
      ],
      "osm": "node/281399025",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Valle d'Aosta"
     },
     {
      "n": "Punta Gnifetti",
@@ -452,7 +485,8 @@
      "lon": 7.8771,
      "a": "Monte Rosa",
      "osm": "node/307196932",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Piemonte"
     },
     {
      "n": "Cervino",
@@ -461,7 +495,8 @@
      "lat": 45.9764,
      "lon": 7.6586,
      "a": "Valtournenche",
-     "osm": "node/26863664"
+     "osm": "node/26863664",
+     "r": "Valle d'Aosta"
     },
     {
      "n": "Gran Paradiso",
@@ -471,7 +506,8 @@
      "lon": 7.2689,
      "a": "Valle d'Aosta",
      "osm": "node/26863010",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Valle d'Aosta / Piemonte"
     },
     {
      "n": "Monviso",
@@ -480,7 +516,8 @@
      "lat": 44.6674,
      "lon": 7.09,
      "a": "Alpi Cozie",
-     "osm": "node/26864004"
+     "osm": "node/26864004",
+     "r": "Piemonte"
     },
     {
      "n": "Ortles",
@@ -490,7 +527,8 @@
      "lon": 10.5449,
      "a": "Alto Adige",
      "osm": "node/26864153",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Trentino-Alto Adige"
     },
     {
      "n": "Adamello",
@@ -500,7 +538,8 @@
      "lon": 10.4964,
      "a": "Lombardia · Trentino",
      "osm": "node/387417030",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Lombardia"
     },
     {
      "n": "Grigna Settentrionale",
@@ -510,7 +549,8 @@
      "lon": 9.3877,
      "a": "Lecco",
      "osm": "node/26863030",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Lombardia"
     },
     {
      "n": "Monte Baldo",
@@ -519,7 +559,8 @@
      "lat": 45.7372,
      "lon": 10.8564,
      "a": "Cima Valdritta",
-     "osm": "no"
+     "osm": "no",
+     "r": "Trentino-Alto Adige / Veneto"
     },
     {
      "n": "Marmolada",
@@ -535,7 +576,8 @@
       }
      ],
      "osm": "node/534251275",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Trentino-Alto Adige / Veneto"
     },
     {
      "n": "Piz Boè",
@@ -555,7 +597,8 @@
       }
      ],
      "osm": "node/307292232",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Veneto / Trentino-Alto Adige"
     },
     {
      "n": "Sassolungo",
@@ -571,7 +614,8 @@
       }
      ],
      "osm": "node/1838701719",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Trentino-Alto Adige"
     },
     {
      "n": "Rifugio Auronzo",
@@ -591,7 +635,8 @@
       }
      ],
      "osm": "way/186519265",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Veneto / Trentino-Alto Adige"
     },
     {
      "n": "Cortina d'Ampezzo",
@@ -608,7 +653,8 @@
        "n": "Webcam ufficiali di Cortina",
        "u": "https://cortina.dolomiti.org/en/summer/info/webcam"
       }
-     ]
+     ],
+     "r": "Veneto"
     },
     {
      "n": "Courmayeur",
@@ -621,7 +667,8 @@
        "n": "Plan Checrouit e Monte Bianco (SkylineWebcams)",
        "u": "https://www.skylinewebcams.com/webcam/italia/valle-daosta/aosta/courmayeur-monte-bianco.html"
       }
-     ]
+     ],
+     "r": "Valle d'Aosta"
     }
    ]
   },
@@ -650,7 +697,8 @@
       }
      ],
      "osm": "no",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Sicilia"
     },
     {
      "n": "Rifugio Sapienza",
@@ -666,7 +714,8 @@
       }
      ],
      "osm": "no",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Sicilia"
     },
     {
      "n": "Pizzo Carbonara",
@@ -676,7 +725,8 @@
      "lon": 14.0252,
      "a": "Madonie",
      "osm": "node/26864317",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Sicilia"
     },
     {
      "n": "Serra Dolcedorme",
@@ -686,7 +736,8 @@
      "lon": 16.2158,
      "a": "Pollino",
      "osm": "node/26864585",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Calabria / Basilicata"
     },
     {
      "n": "Monte Pollino",
@@ -696,7 +747,8 @@
      "lon": 16.1885,
      "a": "Pollino",
      "osm": "node/388272308",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Calabria / Basilicata"
     },
     {
      "n": "Botte Donato",
@@ -706,7 +758,8 @@
      "lon": 16.4519,
      "a": "Sila",
      "osm": "node/1806198931",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Calabria"
     },
     {
      "n": "Montalto",
@@ -716,7 +769,8 @@
      "lon": 15.9215,
      "a": "Aspromonte",
      "osm": "node/4584994135",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Calabria"
     },
     {
      "n": "Monte Cervati",
@@ -726,7 +780,8 @@
      "lon": 15.4836,
      "a": "Cilento",
      "osm": "node/26863818",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Campania"
     },
     {
      "n": "Vesuvio",
@@ -736,7 +791,8 @@
      "lon": 14.4293,
      "a": "Napoli",
      "osm": "node/4693682411",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Campania"
     },
     {
      "n": "Punta La Marmora",
@@ -746,7 +802,8 @@
      "lon": 9.3246,
      "a": "Gennargentu",
      "osm": "node/3947982792",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Sardegna"
     },
     {
      "n": "Monte Limbara",
@@ -756,7 +813,8 @@
      "lon": 9.1652,
      "a": "Gallura",
      "osm": "no",
-     "ok": "2026-12-05"
+     "ok": "2026-12-05",
+     "r": "Sardegna"
     }
    ]
   },
@@ -771,147 +829,168 @@
      "t": "c",
      "lat": 41.9028,
      "lon": 12.4964,
-     "a": "Lazio"
+     "a": "Lazio",
+     "r": "Lazio"
     },
     {
      "n": "Milano",
      "t": "c",
      "lat": 45.4642,
      "lon": 9.19,
-     "a": "Lombardia"
+     "a": "Lombardia",
+     "r": "Lombardia"
     },
     {
      "n": "Napoli",
      "t": "c",
      "lat": 40.8518,
      "lon": 14.2681,
-     "a": "Campania"
+     "a": "Campania",
+     "r": "Campania"
     },
     {
      "n": "Torino",
      "t": "c",
      "lat": 45.0703,
      "lon": 7.6869,
-     "a": "Piemonte"
+     "a": "Piemonte",
+     "r": "Piemonte"
     },
     {
      "n": "Venezia",
      "t": "c",
      "lat": 45.4408,
      "lon": 12.3155,
-     "a": "Veneto"
+     "a": "Veneto",
+     "r": "Veneto"
     },
     {
      "n": "Trieste",
      "t": "c",
      "lat": 45.6495,
      "lon": 13.7768,
-     "a": "Friuli Venezia Giulia"
+     "a": "Friuli Venezia Giulia",
+     "r": "Friuli Venezia Giulia"
     },
     {
      "n": "Trento",
      "t": "c",
      "lat": 46.0748,
      "lon": 11.1217,
-     "a": "Trentino"
+     "a": "Trentino",
+     "r": "Trentino-Alto Adige"
     },
     {
      "n": "Aosta",
      "t": "c",
      "lat": 45.737,
      "lon": 7.3201,
-     "a": "Valle d'Aosta"
+     "a": "Valle d'Aosta",
+     "r": "Valle d'Aosta"
     },
     {
      "n": "Genova",
      "t": "c",
      "lat": 44.4056,
      "lon": 8.9463,
-     "a": "Liguria"
+     "a": "Liguria",
+     "r": "Liguria"
     },
     {
      "n": "Bologna",
      "t": "c",
      "lat": 44.4949,
      "lon": 11.3426,
-     "a": "Emilia-Romagna"
+     "a": "Emilia-Romagna",
+     "r": "Emilia-Romagna"
     },
     {
      "n": "Firenze",
      "t": "c",
      "lat": 43.7696,
      "lon": 11.2558,
-     "a": "Toscana"
+     "a": "Toscana",
+     "r": "Toscana"
     },
     {
      "n": "Perugia",
      "t": "c",
      "lat": 43.1107,
      "lon": 12.3908,
-     "a": "Umbria"
+     "a": "Umbria",
+     "r": "Umbria"
     },
     {
      "n": "Ancona",
      "t": "c",
      "lat": 43.6158,
      "lon": 13.5189,
-     "a": "Marche"
+     "a": "Marche",
+     "r": "Marche"
     },
     {
      "n": "Ascoli Piceno",
      "t": "c",
      "lat": 42.854,
      "lon": 13.5745,
-     "a": "Marche"
+     "a": "Marche",
+     "r": "Marche"
     },
     {
      "n": "L'Aquila",
      "t": "c",
      "lat": 42.3498,
      "lon": 13.3995,
-     "a": "Abruzzo"
+     "a": "Abruzzo",
+     "r": "Abruzzo"
     },
     {
      "n": "Campobasso",
      "t": "c",
      "lat": 41.5603,
      "lon": 14.6627,
-     "a": "Molise"
+     "a": "Molise",
+     "r": "Molise"
     },
     {
      "n": "Bari",
      "t": "c",
      "lat": 41.1171,
      "lon": 16.8719,
-     "a": "Puglia"
+     "a": "Puglia",
+     "r": "Puglia"
     },
     {
      "n": "Potenza",
      "t": "c",
      "lat": 40.6404,
      "lon": 15.8056,
-     "a": "Basilicata"
+     "a": "Basilicata",
+     "r": "Basilicata"
     },
     {
      "n": "Catanzaro",
      "t": "c",
      "lat": 38.9098,
      "lon": 16.5877,
-     "a": "Calabria"
+     "a": "Calabria",
+     "r": "Calabria"
     },
     {
      "n": "Palermo",
      "t": "c",
      "lat": 38.1157,
      "lon": 13.3615,
-     "a": "Sicilia"
+     "a": "Sicilia",
+     "r": "Sicilia"
     },
     {
      "n": "Cagliari",
      "t": "c",
      "lat": 39.2238,
      "lon": 9.1217,
-     "a": "Sardegna"
+     "a": "Sardegna",
+     "r": "Sardegna"
     }
    ]
   }
